@@ -210,6 +210,7 @@
   }
   .wx .big { font-size: 1.4rem; line-height: 1; }
   .wx b { color: var(--ink); }
+  .wx-note { margin-left: auto; font-size: .75rem; opacity: .8; }
 
   ol.stops { list-style: none; margin: 10px 0 8px; padding: 0; position: relative; }
   ol.stops::before {
@@ -485,7 +486,7 @@ const STR = {
     popNav: '導航', popMaps: 'Google 地圖',
     wxLoading: '天氣讀取中…', wxPast: '這天已經玩過囉', wxLater: '預報約出發前兩週更新 · 往年此時約 <b>17–23°C</b>',
     wxCodes: ['晴天', '大致晴朗', '多雲', '陰天', '有霧', '毛毛雨', '下雨', '冷', '陣雨', '雷雨'],
-    rain: p => `降雨 ${p}%`, sunrise: '日出', sunset: '日落',
+    rain: p => `降雨 ${p}%`, wxChange: '預報可能會變',
   },
   en: {
     htmlLang: 'en', docTitle: 'East Coast Trip · Dec 25–29', title: 'East Coast Trip',
@@ -508,7 +509,7 @@ const STR = {
     popNav: 'Directions', popMaps: 'Google Maps',
     wxLoading: 'Loading weather…', wxPast: 'Already done', wxLater: 'Forecast appears about two weeks out · usually <b>17–23°C</b> this time of year',
     wxCodes: ['Clear', 'Mostly clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Cold', 'Showers', 'Thunderstorms'],
-    rain: p => `Rain ${p}%`, sunrise: 'Sunrise', sunset: 'Sunset',
+    rain: p => `Rain ${p}%`, wxChange: 'Forecast may change',
   },
 };
 const WD_EN = { '五': 'Fri', '六': 'Sat', '日': 'Sun', '一': 'Mon', '二': 'Tue' };
@@ -913,13 +914,13 @@ function renderWeather() {
     const rain = w.precipitation_probability_max[i];
     el.innerHTML = `<span><b>${t.wxCodes[wmoIndex(w.weather_code[i])]}</b> ${Math.round(w.temperature_2m_min[i])}–${Math.round(w.temperature_2m_max[i])}°C</span>` +
       (rain != null ? `<span>${t.rain(rain)}</span>` : '') +
-      `<span>${t.sunrise} ${w.sunrise[i].slice(11)}</span><span>${t.sunset} ${w.sunset[i].slice(11)}</span>`;
+      `<span class="wx-note">${t.wxChange}</span>`;
   });
 }
 (async function loadWeather() {
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_KEYS.map(k => WX[k][0]).join(',') +
     '&longitude=' + WX_KEYS.map(k => WX[k][1]).join(',') +
-    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=16';
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=16';
   let data = null;
   try { const r = await fetch(url); if (r.ok) data = await r.json(); } catch {}
   wxData = data && !Array.isArray(data) ? [data] : data;
