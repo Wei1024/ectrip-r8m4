@@ -23,7 +23,6 @@
     --tips: #fff8ef;
     --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
     --tabs-h: 64px;
-    --fs: 19px;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -42,7 +41,7 @@
     }
   }
   * { box-sizing: border-box; }
-  html { font-size: var(--fs); scroll-behavior: smooth; }
+  html { font-size: 19px; scroll-behavior: smooth; }
   body {
     margin: 0;
     background: var(--bg);
@@ -109,11 +108,15 @@
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--line);
   }
+  .tabs-row { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; }
   .tabs-inner {
-    max-width: 1400px; margin: 0 auto;
+    flex: 1; min-width: 0;
     display: flex; gap: 6px; align-items: center;
     padding: 8px 12px;
     overflow-x: auto; scrollbar-width: none;
+    /* soft fade at the right edge hints that the tabs scroll */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
   }
   .tabs-inner::-webkit-scrollbar { display: none; }
   .tab {
@@ -128,13 +131,11 @@
   .tab b { font-size: .95rem; }
   .tab.on { color: var(--ink); background: var(--card); border-bottom-color: var(--c, var(--accent)); box-shadow: var(--shadow); }
   .tab.is-today b::after { content: " ●"; color: var(--warm); font-size: .7em; }
-  .spacer { flex: 1 0 8px; }
-  .lang-btn { font-weight: bold; min-width: 3.2em; }
   .pop-alt { color: #777; font-size: 14px; }
-  .fs-btn {
-    flex: 0 0 auto; cursor: pointer;
+  .lang-btn {
+    flex: 0 0 auto; cursor: pointer; margin-right: 12px;
     border: 1px solid var(--line); background: var(--card);
-    border-radius: 10px; padding: 4px 12px; font-size: .85rem;
+    border-radius: 10px; padding: 4px 10px; font-size: .85rem; font-weight: bold; min-width: 3.2em;
   }
 
   /* ---------- Layout ---------- */
@@ -287,7 +288,7 @@
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
   @media print {
-    .tabs, .mapwrap, .fs-btn, .hero-scene, .sun { display: none !important; }
+    .tabs, .mapwrap, .hero-scene, .sun { display: none !important; }
     .hero { padding: 16px; background: none; color: #000; }
     .layout { display: block; }
     .day { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
@@ -312,7 +313,7 @@
   </svg>
 </header>
 
-<nav class="tabs" id="tabs" aria-label="選擇日期"><div class="tabs-inner" id="tabsInner"></div></nav>
+<nav class="tabs" id="tabs" aria-label="選擇日期"><div class="tabs-row"><div class="tabs-inner" id="tabsInner"></div><button class="lang-btn" id="langBtn" type="button"></button></div></nav>
 
 <div class="layout">
   <div class="mapwrap" id="mapwrap">
@@ -469,7 +470,6 @@ const STR = {
     langBtn: 'EN', langAria: 'Switch to English',
     overview: ['總覽', '全部'], packTab: ['出發前', '清單'],
     day: (i, d) => `DAY ${i} · 週${d.wd}`, dateLabel: d => `${d.md}（${d.wd}）`, tabDate: d => d.md,
-    fs: '字體', fsLabels: ['大', '特大', '超大'], fsAria: '調整字體大小',
     mapHide: '收起地圖 ▲', mapShow: '展開地圖 ▼', navAria: '選擇日期', mapAria: '行程地圖',
     route: [['d1','台北','火車'], ['d1','花蓮','開車'], ['d1','安通','→'], ['d3','池上','→'], ['d4','都蘭','→'], ['d5','台東','火車'], ['d5','台南']],
     today: '今天', stay: '住宿：', driveTotal: m => `今天開車合計約 <b>${m}</b>`,
@@ -493,7 +493,6 @@ const STR = {
     langBtn: '中文', langAria: '切換成中文',
     overview: ['Overview', 'All'], packTab: ['Before you go', 'Checklist'],
     day: (i, d) => `DAY ${i} · ${WD_EN[d.wd]}`, dateLabel: d => `${WD_EN[d.wd]}, ${mdEn(d)}`, tabDate: d => mdEn(d),
-    fs: 'Text', fsLabels: ['Large', 'Larger', 'Largest'], fsAria: 'Change text size',
     mapHide: 'Hide map ▲', mapShow: 'Show map ▼', navAria: 'Choose a day', mapAria: 'Trip map',
     route: [['d1','Taipei','train'], ['d1','Hualien','drive'], ['d1','Antong','→'], ['d3','Chishang','→'], ['d4','Dulan','→'], ['d5','Taitung','train'], ['d5','Tainan']],
     today: 'Today', stay: 'Stay: ', driveTotal: m => `Driving today: about <b>${m}</b>`,
@@ -605,10 +604,11 @@ function renderTabs() {
   $('#tabsInner').innerHTML =
     `<button class="tab" data-go="all" style="--c:var(--accent)"><small>${t.overview[0]}</small><b>${t.overview[1]}</b></button>` +
     DAYS.map((d, i) => `<button class="tab${d.date === today ? ' is-today' : ''}" data-go="${d.id}" style="--c:${d.c}"><small>${t.day(i + 1, d)}</small><b>${t.tabDate(d)}</b></button>`).join('') +
-    `<button class="tab" data-go="pack" style="--c:var(--warm)"><small>${t.packTab[0]}</small><b>${t.packTab[1]}</b></button>` +
-    `<span class="spacer"></span>` +
-    `<button class="fs-btn" id="fsBtn" type="button" aria-label="${t.fsAria}">${t.fs} <b>${t.fsLabels[fsi]}</b></button>` +
-    `<button class="fs-btn lang-btn" id="langBtn" type="button" aria-label="${t.langAria}" lang="${lang === 'en' ? 'zh-Hant-TW' : 'en'}">${t.langBtn}</button>`;
+    `<button class="tab" data-go="pack" style="--c:var(--warm)"><small>${t.packTab[0]}</small><b>${t.packTab[1]}</b></button>`;
+  const lb = $('#langBtn');
+  lb.textContent = t.langBtn;
+  lb.setAttribute('aria-label', t.langAria);
+  lb.lang = lang === 'en' ? 'zh-Hant-TW' : 'en';
   // [day, town, how you get to the next town]
   $('#route').innerHTML = t.route.map(([id, town, via]) => `<button data-go="${id}" style="--c:${DAYS.find(d => d.id === id).c}">${town}</button>` +
     (via ? `<span class="via">${via === '→' ? '→' : `→ ${via} →`}</span>` : '')).join('');
@@ -814,7 +814,6 @@ function focusPlace(day, key) {
 /* ================= Interactions ================= */
 document.addEventListener('click', e => {
   if (e.target.closest('#langBtn')) { setLang(lang === 'en' ? 'zh' : 'en'); return; }
-  if (e.target.closest('#fsBtn')) { fsi = (fsi + 1) % FS.length; store.set('fs', fsi); applyFs(); return; }
   const go = e.target.closest('[data-go]');
   if (go) {
     const id = go.dataset.go;
@@ -841,15 +840,6 @@ function toggleMap() {
 $('#mapToggle').addEventListener('click', toggleMap);
 if (store.get('mapCollapsed', false) && isMobile()) mapwrap.classList.add('collapsed');
 
-// font size
-const FS = [19, 21, 24];
-let fsi = store.get('fs', 0);
-if (!(fsi in FS)) fsi = 0;
-function applyFs() {
-  document.documentElement.style.setProperty('--fs', FS[fsi] + 'px');
-  const b = $('#fsBtn b'); if (b) b.textContent = T().fsLabels[fsi];
-  setTimeout(measure, 50);
-}
 
 // sticky offsets
 function measure() {
@@ -938,7 +928,6 @@ function renderWeather() {
 
 /* ================= Boot ================= */
 renderAll();
-applyFs();
 measure();
 if (hasMap) map.fitBounds(allBounds, { padding: [30, 30] });
 activate('all', { fit: false, force: true });
