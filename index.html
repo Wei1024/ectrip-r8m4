@@ -129,6 +129,8 @@
   .tab.on { color: var(--ink); background: var(--card); border-bottom-color: var(--c, var(--accent)); box-shadow: var(--shadow); }
   .tab.is-today b::after { content: " ●"; color: var(--warm); font-size: .7em; }
   .spacer { flex: 1 0 8px; }
+  .lang-btn { font-weight: bold; min-width: 3.2em; }
+  .pop-alt { color: #777; font-size: 14px; }
   .fs-btn {
     flex: 0 0 auto; cursor: pointer;
     border: 1px solid var(--line); background: var(--card);
@@ -231,8 +233,11 @@
   .stop-body { flex: 1; min-width: 0; }
   .time { color: var(--warm); font-weight: bold; margin-right: 6px; }
   .note { color: var(--muted); font-size: .88em; }
-  .stop.opt .stop-body::after { content: "可選"; margin-left: 6px; font-size: .7rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); vertical-align: 2px; }
+  .stop.opt .stop-body::after { content: "可選"; }
+  html[lang="en"] .stop.opt .stop-body::after { content: "optional"; }
+  .stop.opt .stop-body::after { margin-left: 6px; font-size: .7rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); vertical-align: 2px; }
   .stop.next { background: color-mix(in srgb, var(--warm) 12%, transparent); }
+  html[lang="en"] .stop.next .stop-body::before { content: "Next ▸ "; }
   .stop.next .stop-body::before { content: "下一站 ▸ "; color: var(--warm); font-weight: bold; font-size: .8rem; }
   .leg { display: flex; align-items: center; gap: 12px; padding: 2px 0; color: var(--muted); font-size: .82rem; }
   .leg span:first-child { flex: 0 0 32px; display: grid; place-items: center; color: var(--c); position: relative; z-index: 1; background: var(--card); border-radius: 50%; }
@@ -295,8 +300,8 @@
   <div class="sun" aria-hidden="true"></div>
   <div class="hero-inner">
     <p class="eyebrow">EAST COAST · TAIWAN</p>
-    <h1>東海岸之旅</h1>
-    <p class="dates">2026 年 12 月 25 日（五）至 12 月 29 日（二）</p>
+    <h1 id="heroTitle">東海岸之旅</h1>
+    <p class="dates" id="heroDates">2026 年 12 月 25 日（五）至 12 月 29 日（二）</p>
     <div class="countdown" id="countdown">&nbsp;</div>
   </div>
   <svg class="hero-scene" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
@@ -322,49 +327,47 @@
     <section class="day tips" id="pack" data-day="all">
       <div class="day-head">
         <div class="day-num">BEFORE YOU GO</div>
-        <h2>出發前小清單</h2>
+        <h2 id="packTitle">出發前小清單</h2>
       </div>
       <div class="progress"><i id="packBar"></i></div>
       <div class="note" id="packCount"></div>
       <ul class="check" id="packList"></ul>
-      <ul class="reminders">
+      <ul class="reminders" id="reminders">
         <li>十二月東部早晚比較涼，請帶一件外套</li>
         <li>行程很輕鬆，天氣不好的話會隨時調整</li>
       </ul>
     </section>
 
-    <footer>
-      行程可能會依天氣和路況調整<br>
-      <a href="simple.html">簡易版（適合列印）</a>
-    </footer>
+    <footer id="foot"></footer>
   </main>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 /* ================= Data ================= */
+// n/d = Chinese name/description, nEn/dEn = English. q = Google Maps search (kept in Chinese: it matches better).
 const P = {
-  taipei:       { n: '台北車站', q: '臺北車站', ll: [25.0478, 121.5170] },
-  hualien:      { n: '花蓮車站', q: '花蓮車站', ll: [23.9927, 121.6012], d: '取租車' },
-  songyuan:     { n: '松園別館', q: '松園別館 花蓮', ll: [23.9827, 121.6186], d: '日治時期的老建築，可以看海景和歷史' },
-  lintianshan:  { n: '林田山林業文化園區', q: '林田山林業文化園區', ll: [23.7172, 121.3995], d: '以前的伐木村，日式木造宿舍、老火車' },
-  guangfu:      { n: '光復糖廠', q: '光復糖廠', ll: [23.6578, 121.4187], d: '有時間再去，吃冰淇淋' },
-  antong:       { n: '紐澳華溫泉山莊', q: '安通溫泉', ll: [23.2809, 121.3411], d: '安通溫泉 · 住兩晚' },
-  walami:       { n: '瓦拉米步道', q: '瓦拉米步道 登山口', ll: [23.3285, 121.2290], d: '來回約 2.5 小時，走多少算多少' },
-  yulinoodle:   { n: '玉里麵', q: '玉里麵 玉里', ll: [23.3355, 121.3125], d: '午餐：臭豆腐、玉里麵' },
-  luoshan:      { n: '富里羅山村', q: '羅山大自然體驗農家 富里', ll: [23.1850, 121.2930], d: '手作豆腐體驗（下午 2 點開始）' },
-  brown:        { n: '伯朗大道', q: '伯朗大道 池上', ll: [23.0977, 121.2060], d: '騎腳踏車看稻田' },
-  bento:        { n: '池上便當', q: '池上便當 池上', ll: [23.1250, 121.2190], d: '吃便當，慢慢逛' },
-  xinxi:        { n: '心繫山嵐 民宿', q: '池上', ll: [23.1000, 121.2100], d: '池上住一晚' },
-  yuchang:      { n: '玉長公路', q: '玉長隧道', ll: [23.2662, 121.3734], d: '台30線，穿過隧道到海邊' },
-  sanxiantai:   { n: '三仙台', q: '三仙台 成功鎮', ll: [23.1253, 121.4178], d: '海上的八拱橋，可以走到小島上' },
-  amis:         { n: '都歷 阿美族民俗中心', q: '阿美族民俗中心 都歷', ll: [23.0272, 121.3317], d: '傳統家屋、竹炮表演、射箭、部落餐點' },
-  dulansugar:   { n: '都蘭老糖廠', q: '都蘭新東糖廠', ll: [22.8800, 121.2280], d: '藝術小鎮，老糖廠、咖啡店' },
-  dulan:        { n: '都蘭 包棟民宿', q: '都蘭', ll: [22.8760, 121.2250], d: '都蘭住一晚' },
-  ttcity:       { n: '台東市區', q: '台東市', ll: [22.7580, 121.1440], d: '午餐' },
-  ttart:        { n: '台東鐵道藝術村', q: '台東鐵道藝術村', ll: [22.7521, 121.1467], d: '舊火車站改建，散步逛小店' },
-  ttstation:    { n: '台東車站', q: '臺東車站', ll: [22.7938, 121.1230], d: '15:00 前還車 · 16:00 火車' },
-  tainan:       { n: '台南車站', q: '臺南車站', ll: [22.9971, 120.2127], d: '18:22 抵達' },
+  taipei:       { n: '台北車站', nEn: 'Taipei Station', q: '臺北車站', ll: [25.0478, 121.5170] },
+  hualien:      { n: '花蓮車站', nEn: 'Hualien Station', q: '花蓮車站', ll: [23.9927, 121.6012], d: '取租車', dEn: 'Pick up the rental car' },
+  songyuan:     { n: '松園別館', nEn: 'Pine Garden', q: '松園別館 花蓮', ll: [23.9827, 121.6186], d: '日治時期的老建築，可以看海景和歷史', dEn: 'Japanese-era building with sea views and history' },
+  lintianshan:  { n: '林田山林業文化園區', nEn: 'Lintianshan Forestry Culture Park', q: '林田山林業文化園區', ll: [23.7172, 121.3995], d: '以前的伐木村，日式木造宿舍、老火車', dEn: 'Old logging village: Japanese wooden dorms, old trains' },
+  guangfu:      { n: '光復糖廠', nEn: 'Guangfu Sugar Factory', q: '光復糖廠', ll: [23.6578, 121.4187], d: '有時間再去，吃冰淇淋', dEn: 'If there is time, for the ice cream' },
+  antong:       { n: '紐澳華溫泉山莊', nEn: 'Niuaohua Hot Spring Lodge', q: '安通溫泉', ll: [23.2809, 121.3411], d: '安通溫泉 · 住兩晚', dEn: 'Antong hot springs · 2 nights' },
+  walami:       { n: '瓦拉米步道', nEn: 'Walami Trail', q: '瓦拉米步道 登山口', ll: [23.3285, 121.2290], d: '來回約 2.5 小時，走多少算多少', dEn: 'About 2.5 hr round trip, go as far as feels good' },
+  yulinoodle:   { n: '玉里麵', nEn: 'Yuli noodles', q: '玉里麵 玉里', ll: [23.3355, 121.3125], d: '午餐：臭豆腐、玉里麵', dEn: 'Lunch: stinky tofu and Yuli noodles' },
+  luoshan:      { n: '富里羅山村', nEn: 'Luoshan Village', q: '羅山大自然體驗農家 富里', ll: [23.1850, 121.2930], d: '手作豆腐體驗（下午 2 點開始）', dEn: 'Hands-on tofu making (starts 2 pm)' },
+  brown:        { n: '伯朗大道', nEn: 'Mr. Brown Avenue', q: '伯朗大道 池上', ll: [23.0977, 121.2060], d: '騎腳踏車看稻田', dEn: 'Bike through the rice fields' },
+  bento:        { n: '池上便當', nEn: 'Chishang bento', q: '池上便當 池上', ll: [23.1250, 121.2190], d: '吃便當，慢慢逛', dEn: 'Lunch box and a slow wander' },
+  xinxi:        { n: '心繫山嵐 民宿', nEn: 'Xinxi Shanlan B&B', q: '池上', ll: [23.1000, 121.2100], d: '池上住一晚', dEn: 'One night in Chishang' },
+  yuchang:      { n: '玉長公路', nEn: 'Yuchang Highway', q: '玉長隧道', ll: [23.2662, 121.3734], d: '台30線，穿過隧道到海邊', dEn: 'Highway 30, through the tunnel to the coast' },
+  sanxiantai:   { n: '三仙台', nEn: 'Sanxiantai', q: '三仙台 成功鎮', ll: [23.1253, 121.4178], d: '海上的八拱橋，可以走到小島上', dEn: 'Eight-arch footbridge out to a small island' },
+  amis:         { n: '都歷 阿美族民俗中心', nEn: 'Amis Folk Center, Duli', q: '阿美族民俗中心 都歷', ll: [23.0272, 121.3317], d: '傳統家屋、竹炮表演、射箭、部落餐點', dEn: 'Traditional houses, bamboo cannons, archery, tribal food' },
+  dulansugar:   { n: '都蘭老糖廠', nEn: 'Dulan Sugar Factory', q: '都蘭新東糖廠', ll: [22.8800, 121.2280], d: '藝術小鎮，老糖廠、咖啡店', dEn: 'Arty town: old sugar factory, cafés' },
+  dulan:        { n: '都蘭 包棟民宿', nEn: 'Dulan house rental', q: '都蘭', ll: [22.8760, 121.2250], d: '都蘭住一晚', dEn: 'One night in Dulan' },
+  ttcity:       { n: '台東市區', nEn: 'downtown Taitung', q: '台東市', ll: [22.7580, 121.1440], d: '午餐', dEn: 'Lunch' },
+  ttart:        { n: '台東鐵道藝術村', nEn: 'Taitung Railway Art Village', q: '台東鐵道藝術村', ll: [22.7521, 121.1467], d: '舊火車站改建，散步逛小店', dEn: 'Old station turned into shops and paths' },
+  ttstation:    { n: '台東車站', nEn: 'Taitung Station', q: '臺東車站', ll: [22.7938, 121.1230], d: '15:00 前還車 · 16:00 火車', dEn: 'Return car by 15:00 · train at 16:00' },
+  tainan:       { n: '台南車站', nEn: 'Tainan Station', q: '臺南車站', ll: [22.9971, 120.2127], d: '18:22 抵達', dEn: 'Arrive 18:22' },
 };
 // hidden waypoints so the train lines roughly follow the real railway
 const V = {
@@ -398,57 +401,120 @@ const WX = { antong: [23.2809,121.3411], chishang: [23.10,121.21], dulan: [22.88
 const STAYS = new Set(['antong','xinxi','dulan']);
 
 const DAYS = [
-  { id:'d1', date:'2026-12-25', md:'12/25', wd:'五', c:'#2f8a82', title:'台北 → 花蓮 → 安通', wx:'antong',
-    stay:{ k:'antong', area:'安通', note:'第一晚' },
+  { id:'d1', date:'2026-12-25', md:'12/25', wd:'五', c:'#2f8a82', title:'台北 → 花蓮 → 安通', titleEn:'Taipei → Hualien → Antong', wx:'antong',
+    stay:{ k:'antong', zh:'安通 紐澳華溫泉山莊（第一晚）', en:'Niuaohua Hot Spring Lodge, Antong (night 1)' },
     path:[['taipei'],['hualien','train','railNorth'],['songyuan'],['lintianshan'],['guangfu'],['antong']],
     items:[
-      { t:'07:24', h:'從{taipei}搭火車出發', p:'taipei' },
-      { leg:'train', label:'火車約 3 小時 16 分' },
-      { t:'10:40', h:'抵達{hualien}，取租車', p:'hualien' },
-      { h:'{songyuan}：日治時期的老建築，可以看海景和歷史', p:'songyuan' },
-      { h:'{lintianshan}：以前的伐木村，日式木造宿舍、老火車', p:'lintianshan' },
-      { h:'{guangfu}', note:'有時間再去，吃冰淇淋', p:'guangfu', opt:true },
-      { t:'晚上', h:'到安通泡溫泉', p:'antong' },
+      { t:'07:24', h:'從{taipei}搭火車出發', hEn:'Train from {taipei}', p:'taipei' },
+      { leg:'train', label:'火車約 3 小時 16 分', labelEn:'Train, about 3 hr 16 min' },
+      { t:'10:40', h:'抵達{hualien}，取租車', hEn:'Arrive at {hualien}, pick up the rental car', p:'hualien' },
+      { h:'{songyuan}：日治時期的老建築，可以看海景和歷史', hEn:'{songyuan}: Japanese-era building with sea views and history', p:'songyuan' },
+      { h:'{lintianshan}：以前的伐木村，日式木造宿舍、老火車', hEn:'{lintianshan}: old logging village with Japanese wooden dorms and old trains', p:'lintianshan' },
+      { h:'{guangfu}', note:'有時間再去，吃冰淇淋', noteEn:'if there is time, for the ice cream', p:'guangfu', opt:true },
+      { t:'晚上', h:'到安通泡溫泉', hEn:'Hot spring soak in Antong', p:'antong' },
     ]},
-  { id:'d2', date:'2026-12-26', md:'12/26', wd:'六', c:'#2f7bb0', title:'瓦拉米步道 · 玉里 · 羅山', wx:'antong',
-    stay:{ k:'antong', area:'安通', note:'第二晚' },
+  { id:'d2', date:'2026-12-26', md:'12/26', wd:'六', c:'#2f7bb0', title:'瓦拉米步道 · 玉里 · 羅山', titleEn:'Walami Trail · Yuli · Luoshan', wx:'antong',
+    stay:{ k:'antong', zh:'安通 紐澳華溫泉山莊（第二晚）', en:'Niuaohua Hot Spring Lodge, Antong (night 2)' },
     path:[['antong'],['walami'],['yulinoodle'],['luoshan'],['antong']],
     items:[
-      { t:'上午', h:'{walami}健行', note:'來回約 2.5 小時，不用申請，走多少算多少，不用勉強', p:'walami' },
-      { t:'中午', h:'玉里吃午餐：臭豆腐、{yulinoodle}', p:'yulinoodle' },
-      { t:'下午', h:'{luoshan}：手作豆腐體驗，用當地泥火山的滷水點豆腐', note:'下午 2 點開始', p:'luoshan' },
-      { t:'晚上', h:'回安通泡溫泉', p:'antong' },
+      { t:'上午', h:'{walami}健行', hEn:'Hike the {walami}', note:'來回約 2.5 小時，不用申請，走多少算多少，不用勉強', noteEn:'about 2.5 hr round trip, no permit needed, go as far as feels good', p:'walami' },
+      { t:'中午', h:'玉里吃午餐：臭豆腐、{yulinoodle}', hEn:'Lunch in Yuli: stinky tofu and {yulinoodle}', p:'yulinoodle' },
+      { t:'下午', h:'{luoshan}：手作豆腐體驗，用當地泥火山的滷水點豆腐', hEn:'{luoshan}: make tofu by hand, set with brine from the local mud volcano', note:'下午 2 點開始', noteEn:'starts at 2 pm', p:'luoshan' },
+      { t:'晚上', h:'回安通泡溫泉', hEn:'Back to Antong for the hot springs', p:'antong' },
     ]},
-  { id:'d3', date:'2026-12-27', md:'12/27', wd:'日', c:'#b98a1e', title:'池上', wx:'chishang',
-    stay:{ k:'xinxi', area:'池上' },
+  { id:'d3', date:'2026-12-27', md:'12/27', wd:'日', c:'#b98a1e', title:'池上', titleEn:'Chishang', wx:'chishang',
+    stay:{ k:'xinxi', zh:'池上 心繫山嵐 民宿', en:'Xinxi Shanlan B&B, Chishang' },
     path:[['antong'],['brown'],['bento'],['xinxi']],
     items:[
-      { h:'{brown}騎腳踏車看稻田', note:'也可以租電動車，比較輕鬆', p:'brown' },
-      { h:'{bento}，慢慢逛，好好休息', p:'bento' },
+      { h:'{brown}騎腳踏車看稻田', hEn:'{brown}: bike through the rice fields', note:'也可以租電動車，比較輕鬆', noteEn:'e-bikes are an easier option', p:'brown' },
+      { h:'{bento}，慢慢逛，好好休息', hEn:'{bento}, a slow wander and a good rest', p:'bento' },
     ]},
-  { id:'d4', date:'2026-12-28', md:'12/28', wd:'一', c:'#cc5f3e', title:'三仙台 · 都蘭', wx:'dulan',
-    stay:{ k:'dulan', area:'都蘭' },
+  { id:'d4', date:'2026-12-28', md:'12/28', wd:'一', c:'#cc5f3e', title:'三仙台 · 都蘭', titleEn:'Sanxiantai · Dulan', wx:'dulan',
+    stay:{ k:'dulan', zh:'都蘭 包棟民宿', en:'House rental in Dulan' },
     path:[['xinxi'],['yuchang'],['sanxiantai'],['amis'],['dulansugar'],['dulan']],
     items:[
-      { t:'上午', h:'走台30線（{yuchang}）穿過隧道到海邊', p:'yuchang' },
-      { h:'{sanxiantai}：海上的八拱橋，可以走到小島上', p:'sanxiantai' },
-      { h:'{amis}：傳統家屋、竹炮表演、射箭、部落餐點', note:'往都蘭的路上', p:'amis' },
-      { t:'下午', h:'都蘭：藝術小鎮，{dulansugar}、咖啡店', p:'dulansugar' },
+      { t:'上午', h:'走台30線（{yuchang}）穿過隧道到海邊', hEn:'Take Highway 30 ({yuchang}) through the tunnel to the coast', p:'yuchang' },
+      { h:'{sanxiantai}：海上的八拱橋，可以走到小島上', hEn:'{sanxiantai}: an eight-arch footbridge over the sea to a small island', p:'sanxiantai' },
+      { h:'{amis}：傳統家屋、竹炮表演、射箭、部落餐點', hEn:'{amis}: traditional houses, bamboo cannon show, archery, tribal food', note:'往都蘭的路上', noteEn:'on the way to Dulan', p:'amis' },
+      { t:'下午', h:'都蘭：藝術小鎮，{dulansugar}、咖啡店', hEn:'Dulan: an arty little town, the {dulansugar} and cafés', p:'dulansugar' },
     ]},
-  { id:'d5', date:'2026-12-29', md:'12/29', wd:'二', c:'#8a5a9a', title:'都蘭 → 台東 → 台南', wx:'taitung',
+  { id:'d5', date:'2026-12-29', md:'12/29', wd:'二', c:'#8a5a9a', title:'都蘭 → 台東 → 台南', titleEn:'Dulan → Taitung → Tainan', wx:'taitung',
     path:[['dulan'],['ttcity'],['ttart'],['ttstation'],['tainan','train','railSouth']],
     items:[
-      { t:'上午', h:'在都蘭慢慢來：吃早餐、喝咖啡、海邊散步', p:'dulan' },
-      { t:'中午', h:'{ttcity}吃午餐', p:'ttcity' },
-      { t:'下午', h:'{ttart}：舊火車站改建，散步逛小店', note:'輕鬆走走', p:'ttart' },
-      { t:'15:00', h:'前在{ttstation}還車', p:'ttstation' },
-      { t:'16:00', h:'從台東搭火車出發', p:'ttstation' },
-      { leg:'train', label:'火車約 2 小時 22 分' },
-      { t:'18:22', h:'抵達{tainan}', p:'tainan' },
+      { t:'上午', h:'在都蘭慢慢來：吃早餐、喝咖啡、海邊散步', hEn:'Slow morning in Dulan: breakfast, coffee, a walk by the sea', p:'dulan' },
+      { t:'中午', h:'{ttcity}吃午餐', hEn:'Lunch in {ttcity}', p:'ttcity' },
+      { t:'下午', h:'{ttart}：舊火車站改建，散步逛小店', hEn:'{ttart}: an old station turned into shops and paths', note:'輕鬆走走', noteEn:'easy stroll', p:'ttart' },
+      { t:'15:00', tEn:'By 15:00', h:'前在{ttstation}還車', hEn:'Return the car at {ttstation}', p:'ttstation' },
+      { t:'16:00', h:'從台東搭火車出發', hEn:'Train departs Taitung', p:'ttstation' },
+      { leg:'train', label:'火車約 2 小時 22 分', labelEn:'Train, about 2 hr 22 min' },
+      { t:'18:22', h:'抵達{tainan}', hEn:'Arrive at {tainan}', p:'tainan' },
     ]},
 ];
 
-const PACK = ['一件外套（早晚涼）','好走的鞋子（健行）','泡溫泉的毛巾','駕照（租車）','健保卡、常用藥','雨傘或輕便雨衣','手機充電器、行動電源'];
+const PACK = [
+  ['一件外套（早晚涼）', 'A jacket (cool mornings and evenings)'],
+  ['好走的鞋子（健行）', 'Comfortable walking shoes (hiking)'],
+  ['泡溫泉的毛巾', 'A towel for the hot springs'],
+  ['駕照（租車）', "Driver's license (rental car)"],
+  ['健保卡、常用藥', 'Health insurance card, regular medicine'],
+  ['雨傘或輕便雨衣', 'Umbrella or light raincoat'],
+  ['手機充電器、行動電源', 'Phone charger, power bank'],
+];
+
+/* ================= Language ================= */
+const STR = {
+  zh: {
+    htmlLang: 'zh-Hant-TW', docTitle: '東海岸之旅 12/25 至 12/29', title: '東海岸之旅',
+    dates: '2026 年 12 月 25 日（五）至 12 月 29 日（二）',
+    langBtn: 'EN', langAria: 'Switch to English',
+    overview: ['總覽', '全部'], packTab: ['出發前', '清單'],
+    day: (i, d) => `DAY ${i} · 週${d.wd}`, dateLabel: d => `${d.md}（${d.wd}）`, tabDate: d => d.md,
+    fs: '字體', fsLabels: ['大', '特大', '超大'], fsAria: '調整字體大小',
+    mapHide: '收起地圖 ▲', mapShow: '展開地圖 ▼', navAria: '選擇日期', mapAria: '行程地圖',
+    route: [['d1','台北','火車'], ['d1','花蓮','開車'], ['d1','安通','→'], ['d3','池上','→'], ['d4','都蘭','→'], ['d5','台東','火車'], ['d5','台南']],
+    today: '今天', stay: '住宿：', driveTotal: m => `今天開車合計約 <b>${m}</b>`,
+    drive: (m, toStay) => `開車約 ${m}${toStay ? '到住宿' : ''}`, driveTip: km => `在 Google 地圖看路線（約 ${km} 公里）`,
+    min: m => m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`,
+    note: n => `（${n}）`,
+    cdBefore: n => n === 1 ? `<b>明天</b>就出發了！` : `距離出發還有 <b>${n}</b> 天`,
+    cdDuring: (i, t) => `旅程第 <b>${i}</b> 天 · ${t}`, cdAfter: '旅程圓滿結束，謝謝一起出遊',
+    packTitle: '出發前小清單',
+    packCount: (a, b) => a === b ? '全部準備好了！' : `已準備 ${a} / ${b} 項（勾選會記在這支手機上）`,
+    reminders: ['十二月東部早晚比較涼，請帶一件外套', '行程很輕鬆，天氣不好的話會隨時調整'],
+    foot: '行程可能會依天氣和路況調整<br><a href="simple.html">簡易版（適合列印）</a>',
+    popNav: '導航', popMaps: 'Google 地圖',
+    wxLoading: '天氣讀取中…', wxPast: '這天已經玩過囉', wxLater: '預報約出發前兩週更新 · 往年此時約 <b>17–23°C</b>',
+    wxCodes: ['晴天', '大致晴朗', '多雲', '陰天', '有霧', '毛毛雨', '下雨', '冷', '陣雨', '雷雨'],
+    rain: p => `降雨 ${p}%`, sunrise: '日出', sunset: '日落',
+  },
+  en: {
+    htmlLang: 'en', docTitle: 'East Coast Trip · Dec 25–29', title: 'East Coast Trip',
+    dates: 'Friday, December 25 to Tuesday, December 29, 2026',
+    langBtn: '中文', langAria: '切換成中文',
+    overview: ['Overview', 'All'], packTab: ['Before you go', 'Checklist'],
+    day: (i, d) => `DAY ${i} · ${WD_EN[d.wd]}`, dateLabel: d => `${WD_EN[d.wd]}, ${mdEn(d)}`, tabDate: d => mdEn(d),
+    fs: 'Text', fsLabels: ['Large', 'Larger', 'Largest'], fsAria: 'Change text size',
+    mapHide: 'Hide map ▲', mapShow: 'Show map ▼', navAria: 'Choose a day', mapAria: 'Trip map',
+    route: [['d1','Taipei','train'], ['d1','Hualien','drive'], ['d1','Antong','→'], ['d3','Chishang','→'], ['d4','Dulan','→'], ['d5','Taitung','train'], ['d5','Tainan']],
+    today: 'Today', stay: 'Stay: ', driveTotal: m => `Driving today: about <b>${m}</b>`,
+    drive: (m, toStay) => `About ${m} drive${toStay ? ' to the stay' : ''}`, driveTip: km => `Open the route in Google Maps (about ${km} km)`,
+    min: m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ''}`,
+    note: n => ` (${n})`,
+    cdBefore: n => n === 1 ? `We leave <b>tomorrow</b>!` : `<b>${n}</b> days to go`,
+    cdDuring: (i, t) => `Day <b>${i}</b> of the trip · ${t}`, cdAfter: 'Trip complete. Thanks for coming along',
+    packTitle: 'Packing checklist',
+    packCount: (a, b) => a === b ? 'All packed!' : `${a} of ${b} packed (saved on this phone)`,
+    reminders: ['Mornings and evenings in the east are cool in December, so bring a jacket', 'The plan is relaxed and can change if the weather turns'],
+    foot: 'Plans may change with the weather and road conditions<br><a href="simple.html">Simple version (Chinese, printable)</a>',
+    popNav: 'Directions', popMaps: 'Google Maps',
+    wxLoading: 'Loading weather…', wxPast: 'Already done', wxLater: 'Forecast appears about two weeks out · usually <b>17–23°C</b> this time of year',
+    wxCodes: ['Clear', 'Mostly clear', 'Partly cloudy', 'Overcast', 'Fog', 'Drizzle', 'Rain', 'Cold', 'Showers', 'Thunderstorms'],
+    rain: p => `Rain ${p}%`, sunrise: 'Sunrise', sunset: 'Sunset',
+  },
+};
+const WD_EN = { '五': 'Fri', '六': 'Sat', '日': 'Sun', '一': 'Mon', '二': 'Tue' };
+const mdEn = d => `Dec ${+d.date.slice(8)}`;
+const TIME_EN = { '上午': 'Morning', '中午': 'Noon', '下午': 'Afternoon', '晚上': 'Evening' };
 
 /* ================= Helpers ================= */
 const $ = (s, r = document) => r.querySelector(s);
@@ -459,6 +525,13 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('ecTrip.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem('ecTrip.' + k, JSON.stringify(v)); } catch {} },
 };
+let lang = new URLSearchParams(location.search).get('lang') || store.get('lang', 'zh');
+if (!STR[lang]) lang = 'zh';
+const T = () => STR[lang];
+// pick the English variant of a field when it exists and English is on
+const pick = (o, f) => (lang === 'en' && o[f + 'En'] != null) ? o[f + 'En'] : o[f];
+const placeName = k => pick(P[k], 'n');
+
 const tpeDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
 const tpeMinutes = () => {
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':');
@@ -466,13 +539,18 @@ const tpeMinutes = () => {
 };
 // stays never get a link; directions to/from them use map coordinates, not their name or address
 const loc = k => STAYS.has(k) ? P[k].ll.join(',') : P[k].q;
-const linkify = h => h.replace(/\{(\w+)\}/g, (_, k) => `<a class="place" href="${gm(P[k].q)}" target="_blank" rel="noopener">${P[k].n}</a>`);
-// round up to 5 min: OSRM has no traffic and is usually a bit optimistic
+const linkify = h => h.replace(/\{(\w+)\}/g, (_, k) => `<a class="place" href="${gm(P[k].q)}" target="_blank" rel="noopener">${placeName(k)}</a>`);
 const ICON = {
   car: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="13" r=".8" fill="currentColor"/><circle cx="16.5" cy="13" r=".8" fill="currentColor"/><path d="M6 18v2M18 18v2"/></svg>',
   train: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12"/><circle cx="9" cy="13.5" r=".8" fill="currentColor"/><circle cx="15" cy="13.5" r=".8" fill="currentColor"/><path d="M8 21l2-4M16 21l-2-4"/></svg>',
+  bed: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v12M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="1.8"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
 };
-const fmtMin = m => { m = Math.ceil(m / 5) * 5; return m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`; };
+// marker / dot label for special stops: a character in Chinese, an icon in English
+const special = k => STAYS.has(k) ? (lang === 'en' ? ICON.bed : '宿') :
+  k === 'tainan' ? (lang === 'en' ? ICON.flag : '終') : k === 'taipei' ? (lang === 'en' ? ICON.train : '起') : null;
+// round up to 5 min: OSRM has no traffic and is usually a bit optimistic
+const fmtMin = m => T().min(Math.ceil(m / 5) * 5);
 const dirUrl = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(loc(a))}&destination=${encodeURIComponent(loc(b))}&travelmode=driving`;
 function decodePolyline(str) {
   const out = []; let i = 0, lat = 0, lng = 0;
@@ -498,74 +576,136 @@ function wave(w, h, amp, period, base) {
 $('#wave1').setAttribute('d', wave(2400, 150, 10, 300, 118));
 $('#wave2').setAttribute('d', wave(2400, 150, 8, 200, 136));
 
-/* ================= Render ================= */
+/* ================= Numbering (language independent) ================= */
 const today = tpeDate();
 const numbers = {}; // dayId -> {key: n}
+DAYS.forEach(d => {
+  const nums = numbers[d.id] = {}; let n = 0;
+  // stays and the start/end stations get a symbol instead of a number
+  d.items.forEach(it => { if (it.p && !STAYS.has(it.p) && it.p !== 'taipei' && it.p !== 'tainan' && !(it.p in nums)) nums[it.p] = ++n; });
+});
 
-$('#tabsInner').innerHTML =
-  `<button class="tab" data-go="all" style="--c:var(--accent)"><small>總覽</small><b>全部</b></button>` +
-  DAYS.map((d, i) => `<button class="tab${d.date === today ? ' is-today' : ''}" data-go="${d.id}" style="--c:${d.c}"><small>DAY ${i + 1} · 週${d.wd}</small><b>${d.md}</b></button>`).join('') +
-  `<button class="tab" data-go="pack" style="--c:var(--warm)"><small>出發前</small><b>清單</b></button>` +
-  `<span class="spacer"></span><button class="fs-btn" id="fsBtn" type="button" aria-label="調整字體大小">字體 <b>大</b></button>`;
+/* ================= Render (re-runs on language switch) ================= */
+function renderStatic() {
+  const t = T();
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.docTitle;
+  $('#heroTitle').textContent = t.title;
+  $('#heroDates').textContent = t.dates;
+  $('#packTitle').textContent = t.packTitle;
+  $('#reminders').innerHTML = t.reminders.map(r => `<li>${r}</li>`).join('');
+  $('#foot').innerHTML = t.foot;
+  $('#tabs').setAttribute('aria-label', t.navAria);
+  $('#map').setAttribute('aria-label', t.mapAria);
+  $('#mapToggle').textContent = mapwrap.classList.contains('collapsed') ? t.mapShow : t.mapHide;
+}
 
-// [day, town, how you get to the next town]
-$('#route').innerHTML = [
-  ['d1','台北','火車'], ['d1','花蓮','開車'], ['d1','安通','→'], ['d3','池上','→'], ['d4','都蘭','→'], ['d5','台東','火車'], ['d5','台南'],
-].map(([id, town, via]) => `<button data-go="${id}" style="--c:${DAYS.find(d => d.id === id).c}">${town}</button>` +
-  (via ? `<span class="via">${via === '→' ? '→' : `→ ${via} →`}</span>` : '')).join('');
+function renderTabs() {
+  const t = T();
+  $('#tabsInner').innerHTML =
+    `<button class="tab" data-go="all" style="--c:var(--accent)"><small>${t.overview[0]}</small><b>${t.overview[1]}</b></button>` +
+    DAYS.map((d, i) => `<button class="tab${d.date === today ? ' is-today' : ''}" data-go="${d.id}" style="--c:${d.c}"><small>${t.day(i + 1, d)}</small><b>${t.tabDate(d)}</b></button>`).join('') +
+    `<button class="tab" data-go="pack" style="--c:var(--warm)"><small>${t.packTab[0]}</small><b>${t.packTab[1]}</b></button>` +
+    `<span class="spacer"></span>` +
+    `<button class="fs-btn" id="fsBtn" type="button" aria-label="${t.fsAria}">${t.fs} <b>${t.fsLabels[fsi]}</b></button>` +
+    `<button class="fs-btn lang-btn" id="langBtn" type="button" aria-label="${t.langAria}" lang="${lang === 'en' ? 'zh-Hant-TW' : 'en'}">${t.langBtn}</button>`;
+  // [day, town, how you get to the next town]
+  $('#route').innerHTML = t.route.map(([id, town, via]) => `<button data-go="${id}" style="--c:${DAYS.find(d => d.id === id).c}">${town}</button>` +
+    (via ? `<span class="via">${via === '→' ? '→' : `→ ${via} →`}</span>` : '')).join('');
+}
 
-$('#days').innerHTML = DAYS.map((d, i) => {
-  const nums = numbers[d.id] = {};
-  let n = 0;
-  d.items.forEach(it => { if (it.p && !STAYS.has(it.p) && !(it.p in nums)) nums[it.p] = ++n; });
-  // a "drive" row before every stop reached by car, using the precomputed OSRM times
-  const modeTo = Object.fromEntries(d.path.slice(1).map(([k, m = 'car']) => [k, m]));
-  let prev = d.path[0][0], total = 0;
-  const driveRow = (a, b, suffix = '') => {
-    const r = DRIVE[a + '>' + b];
-    if (!r) return '';
-    total += r[0];
-    return `<li class="leg drive"><span>${ICON.car}</span><a href="${dirUrl(a, b)}" target="_blank" rel="noopener" title="在 Google 地圖看路線（約 ${Math.round(r[1])} 公里）">開車約 ${fmtMin(r[0])}${suffix}</a></li>`;
-  };
-  const lis = d.items.map((it, j) => {
-    let pre = '';
-    if (it.p && it.p !== prev) { if (modeTo[it.p] === 'car') pre = driveRow(prev, it.p); prev = it.p; }
-    if (it.leg) return `<li class="leg"><span>${ICON[it.leg]}</span><span>${it.label}</span></li>`;
-    const hotel = STAYS.has(it.p);
-    const isLast = it.p === 'tainan';
-    const dot = hotel ? `<span class="dot hotel">宿</span>` : isLast ? `<span class="dot">終</span>` : `<span class="dot">${nums[it.p]}</span>`;
-    return pre + `<li class="stop${it.opt ? ' opt' : ''}" data-day="${d.id}" data-key="${it.p}" data-t="${it.t || ''}" tabindex="0">
-      ${dot}<div class="stop-body">${it.t ? `<span class="time">${it.t}</span>` : ''}${linkify(it.h)}${it.note ? ` <span class="note">（${it.note}）</span>` : ''}</div></li>`;
-  }).join('') + (d.stay && prev !== d.stay.k ? driveRow(prev, d.stay.k, '到住宿') : '');
-  const stay = d.stay ? `<div class="stay"><strong>住宿：</strong>${d.stay.area} ${P[d.stay.k].n.replace(/^都蘭 /, '')}${d.stay.note ? `（${d.stay.note}）` : ''}</div>` : '';
-  return `<section class="day${d.date === today ? ' is-today' : ''}" id="${d.id}" data-day="${d.id}" style="--c:${d.c}">
-    <div class="day-head"><div class="day-num">DAY ${i + 1}</div><span class="date">${d.md}（${d.wd}）</span><span class="today-badge">今天</span><h2>${d.title}</h2>${total ? `<div class="drive-total">今天開車合計約 <b>${fmtMin(total)}</b></div>` : ''}</div>
-    <div class="wx" data-wx="${d.id}">天氣讀取中…</div>
-    <ol class="stops">${lis}</ol>${stay}</section>`;
-}).join('');
+function renderDays() {
+  const t = T();
+  $('#days').innerHTML = DAYS.map((d, i) => {
+    const nums = numbers[d.id];
+    // a "drive" row before every stop reached by car, using the precomputed OSRM times
+    const modeTo = Object.fromEntries(d.path.slice(1).map(([k, m = 'car']) => [k, m]));
+    let prev = d.path[0][0], total = 0;
+    const driveRow = (a, b, toStay = false) => {
+      const r = DRIVE[a + '>' + b];
+      if (!r) return '';
+      total += r[0];
+      return `<li class="leg drive"><span>${ICON.car}</span><a href="${dirUrl(a, b)}" target="_blank" rel="noopener" title="${t.driveTip(Math.round(r[1]))}">${t.drive(fmtMin(r[0]), toStay)}</a></li>`;
+    };
+    const lis = d.items.map(it => {
+      let pre = '';
+      if (it.p && it.p !== prev) { if (modeTo[it.p] === 'car') pre = driveRow(prev, it.p); prev = it.p; }
+      if (it.leg) return `<li class="leg"><span>${ICON[it.leg]}</span><span>${pick(it, 'label')}</span></li>`;
+      const sp = special(it.p);
+      const dot = sp ? `<span class="dot${STAYS.has(it.p) ? ' hotel' : ''}">${sp}</span>` : `<span class="dot">${nums[it.p]}</span>`;
+      const time = it.t ? (lang === 'en' ? (it.tEn || TIME_EN[it.t] || it.t) : it.t) : '';
+      const note = pick(it, 'note');
+      return pre + `<li class="stop${it.opt ? ' opt' : ''}" data-day="${d.id}" data-key="${it.p}" data-t="${it.t || ''}" tabindex="0">
+        ${dot}<div class="stop-body">${time ? `<span class="time">${time}</span>` : ''}${linkify(pick(it, 'h'))}${note ? ` <span class="note">${t.note(note)}</span>` : ''}</div></li>`;
+    }).join('') + (d.stay && prev !== d.stay.k ? driveRow(prev, d.stay.k, true) : '');
+    const stay = d.stay ? `<div class="stay"><strong>${t.stay}</strong>${d.stay[lang]}</div>` : '';
+    return `<section class="day${d.date === today ? ' is-today' : ''}" id="${d.id}" data-day="${d.id}" style="--c:${d.c}">
+      <div class="day-head"><div class="day-num">DAY ${i + 1}</div><span class="date">${t.dateLabel(d)}</span><span class="today-badge">${t.today}</span><h2>${pick(d, 'title')}</h2>${total ? `<div class="drive-total">${t.driveTotal(fmtMin(total))}</div>` : ''}</div>
+      <div class="wx" data-wx="${d.id}">${t.wxLoading}</div>
+      <ol class="stops">${lis}</ol>${stay}</section>`;
+  }).join('');
+  observeDays();
+  markNext();
+}
 
-/* ================= Countdown ================= */
-(function countdown() {
-  const el = $('#countdown');
-  const dayMs = 864e5, t = Date.parse(today), s = Date.parse(DAYS[0].date), e = Date.parse(DAYS.at(-1).date);
-  if (t < s) {
-    const n = Math.round((s - t) / dayMs);
-    el.innerHTML = n === 1 ? `<b>明天</b>就出發了！` : `距離出發還有 <b>${n}</b> 天`;
-  } else if (t <= e) {
-    const i = Math.round((t - s) / dayMs);
-    el.innerHTML = `旅程第 <b>${i + 1}</b> 天 · ${DAYS[i].title}`;
-  } else {
-    el.innerHTML = `旅程圓滿結束，謝謝一起出遊`;
-  }
-})();
+function renderCountdown() {
+  const t = T(), el = $('#countdown');
+  const dayMs = 864e5, now = Date.parse(today), s = Date.parse(DAYS[0].date), e = Date.parse(DAYS.at(-1).date);
+  if (now < s) el.innerHTML = t.cdBefore(Math.round((s - now) / dayMs));
+  else if (now <= e) { const i = Math.round((now - s) / dayMs); el.innerHTML = t.cdDuring(i + 1, pick(DAYS[i], 'title')); }
+  else el.innerHTML = t.cdAfter;
+}
+
+function renderAll() {
+  renderStatic();
+  renderTabs();
+  renderDays();
+  renderCountdown();
+  renderPack();
+  renderWeather();
+  refreshMarkers();
+  if (active) activate(active, { force: true, fit: false });
+  map?.closePopup();
+  setTimeout(measure, 50);
+}
+
+function setLang(l) {
+  lang = l;
+  store.set('lang', l);
+  const url = new URL(location.href);
+  if (l === 'en') url.searchParams.set('lang', 'en'); else url.searchParams.delete('lang');
+  history.replaceState(null, '', url);
+  renderAll();
+}
 
 /* ================= Map ================= */
 // If the map library can't load (offline, CDN down), the itinerary still works without the map.
+const mapwrap = $('#mapwrap');
 const hasMap = typeof L !== 'undefined';
-if (!hasMap) document.getElementById('mapwrap').style.display = 'none';
+if (!hasMap) mapwrap.style.display = 'none';
 const map = hasMap ? L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, tap: true }) : null;
 const layers = {};
 const allBounds = hasMap ? L.latLngBounds([]) : null;
+
+const popup = k => {
+  const t = T();
+  const alt = lang === 'en' ? `<div class="pop-alt" lang="zh-Hant-TW">${P[k].n}</div>` : '';
+  const desc = pick(P[k], 'd');
+  return `<b>${placeName(k)}</b>${alt}${desc ? `<div>${desc}</div>` : ''}` +
+    (STAYS.has(k) ? '' : `<div class="pop-actions"><a href="${navUrl(P[k].q)}" target="_blank" rel="noopener">${t.popNav}</a><a href="${gm(P[k].q)}" target="_blank" rel="noopener">${t.popMaps}</a></div>`);
+};
+const pinIcon = (d, k) => {
+  const hotel = STAYS.has(k), sp = special(k);
+  return L.divIcon({
+    className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
+    html: `<div class="pin${hotel ? ' hotel' : ''}${sp && !hotel ? ' end' : ''}" style="${hotel ? `background:#fff;color:${d.c};border-color:${d.c}` : `background:${d.c}`}">${sp || numbers[d.id][k]}</div>`,
+  });
+};
+function refreshMarkers() {
+  if (!hasMap) return;
+  DAYS.forEach(d => Object.entries(layers[d.id].markers).forEach(([k, m]) => m.setIcon(pinIcon(d, k))));
+}
+
 if (hasMap) {
 map.on('click focus', () => map.scrollWheelZoom.enable());
 map.on('mouseout', () => map.scrollWheelZoom.disable());
@@ -581,9 +721,6 @@ tiles.on('tileerror', () => {
     maxZoom: 18, attribution: 'Tiles &copy; Esri',
   }).addTo(map);
 });
-
-const popup = k => `<b>${P[k].n}</b>${P[k].d ? `<div>${P[k].d}</div>` : ''}
-  ${STAYS.has(k) ? '' : `<div class="pop-actions"><a href="${navUrl(P[k].q)}" target="_blank" rel="noopener">導航</a><a href="${gm(P[k].q)}" target="_blank" rel="noopener">Google 地圖</a></div>`}`;
 
 DAYS.forEach(d => {
   // route segments, merged by travel mode
@@ -603,13 +740,7 @@ DAYS.forEach(d => {
   const markers = {}; const group = L.layerGroup();
   const keys = [...new Set([...d.path.map(p => p[0]), ...d.items.filter(i => i.p).map(i => i.p)])];
   keys.forEach(k => {
-    const hotel = STAYS.has(k), end = k === 'tainan' || k === 'taipei';
-    const label = hotel ? '宿' : k === 'tainan' ? '終' : k === 'taipei' ? '起' : numbers[d.id][k];
-    const icon = L.divIcon({
-      className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
-      html: `<div class="pin${hotel ? ' hotel' : ''}${end ? ' end' : ''}" style="${hotel ? `background:#fff;color:${d.c};border-color:${d.c}` : `background:${d.c}`}">${label}</div>`,
-    });
-    markers[k] = L.marker(P[k].ll, { icon, title: P[k].n, riseOnHover: true }).bindPopup(popup(k)).addTo(group);
+    markers[k] = L.marker(P[k].ll, { icon: pinIcon(d, k), riseOnHover: true }).bindPopup(() => popup(k), { autoPanPaddingTopLeft: [10, 10], autoPanPaddingBottomRight: [10, 40] }).addTo(group);
     markers[k].on('click', () => highlightStop(d.id, k));
   });
   const bounds = L.latLngBounds(segs.flatMap(s => s.pts));
@@ -640,7 +771,7 @@ function activate(id, { force = false, fit = true } = {}) {
   if (id === 'pack') id = 'all';
   if (id === active && !force) return;
   active = id;
-  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id || (id === 'all' && t.dataset.go === 'all')));
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id));
   $$('.day').forEach(s => s.classList.toggle('is-active', s.dataset.day === id && id !== 'all'));
   // scroll only the tab strip sideways (scrollIntoView would cancel the page's own smooth scroll)
   const onTab = $(`.tab[data-go="${id}"]`), strip = $('#tabsInner');
@@ -682,11 +813,13 @@ function focusPlace(day, key) {
 
 /* ================= Interactions ================= */
 document.addEventListener('click', e => {
+  if (e.target.closest('#langBtn')) { setLang(lang === 'en' ? 'zh' : 'en'); return; }
+  if (e.target.closest('#fsBtn')) { fsi = (fsi + 1) % FS.length; store.set('fs', fsi); applyFs(); return; }
   const go = e.target.closest('[data-go]');
   if (go) {
     const id = go.dataset.go;
     lockObserver();
-    if (id === 'all') window.scrollTo({ top: $('.layout').offsetTop - 0, behavior: 'smooth' });
+    if (id === 'all') window.scrollTo({ top: $('.layout').offsetTop, behavior: 'smooth' });
     else document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
     activate(id, { force: true });
     return;
@@ -699,26 +832,24 @@ document.addEventListener('keydown', e => {
   if (stop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusPlace(stop.dataset.day, stop.dataset.key); }
 });
 
-const mapwrap = $('#mapwrap');
 function toggleMap() {
   const c = mapwrap.classList.toggle('collapsed');
-  $('#mapToggle').textContent = c ? '展開地圖 ▼' : '收起地圖 ▲';
+  $('#mapToggle').textContent = c ? T().mapShow : T().mapHide;
   store.set('mapCollapsed', c);
   setTimeout(() => { map?.invalidateSize(); measure(); }, 380);
 }
 $('#mapToggle').addEventListener('click', toggleMap);
-if (store.get('mapCollapsed', false) && isMobile()) { mapwrap.classList.add('collapsed'); $('#mapToggle').textContent = '展開地圖 ▼'; }
+if (store.get('mapCollapsed', false) && isMobile()) mapwrap.classList.add('collapsed');
 
 // font size
-const FS = [19, 21, 24], FS_LABEL = ['大', '特大', '超大'];
+const FS = [19, 21, 24];
 let fsi = store.get('fs', 0);
+if (!(fsi in FS)) fsi = 0;
 function applyFs() {
   document.documentElement.style.setProperty('--fs', FS[fsi] + 'px');
-  $('#fsBtn b').textContent = FS_LABEL[fsi];
+  const b = $('#fsBtn b'); if (b) b.textContent = T().fsLabels[fsi];
   setTimeout(measure, 50);
 }
-$('#fsBtn').addEventListener('click', () => { fsi = (fsi + 1) % FS.length; store.set('fs', fsi); applyFs(); });
-applyFs();
 
 // sticky offsets
 function measure() {
@@ -739,72 +870,79 @@ const io = new IntersectionObserver(entries => {
     pending = setTimeout(() => activate(en.target.dataset.day), 120);
   });
 }, { rootMargin: '-55% 0px -40% 0px' });
-$$('section[data-day]').forEach(s => io.observe(s));
+function observeDays() {
+  io.disconnect();
+  $$('section[data-day]').forEach(s => io.observe(s));
+}
 
 /* ================= Packing list ================= */
 const packed = new Set(store.get('pack', []));
-$('#packList').innerHTML = PACK.map((p, i) => `<li><label><input type="checkbox" data-i="${i}"${packed.has(i) ? ' checked' : ''}><span>${p}</span></label></li>`).join('');
+function renderPack() {
+  $('#packList').innerHTML = PACK.map((p, i) => `<li><label><input type="checkbox" data-i="${i}"${packed.has(i) ? ' checked' : ''}><span>${p[lang === 'en' ? 1 : 0]}</span></label></li>`).join('');
+  packProgress();
+}
 function packProgress() {
   $('#packBar').style.width = (packed.size / PACK.length * 100) + '%';
-  $('#packCount').textContent = packed.size === PACK.length ? '全部準備好了！' : `已準備 ${packed.size} / ${PACK.length} 項（勾選會記在這支手機上）`;
+  $('#packCount').textContent = T().packCount(packed.size, PACK.length);
 }
 $('#packList').addEventListener('change', e => {
   const i = +e.target.dataset.i;
   e.target.checked ? packed.add(i) : packed.delete(i);
   store.set('pack', [...packed]); packProgress();
 });
-packProgress();
 
 /* ================= Live "today" mode ================= */
-(function liveToday() {
-  const d = DAYS.find(x => x.date === today);
-  if (!d) return;
+const todayDay = DAYS.find(x => x.date === today);
+function markNext() {
+  if (!todayDay) return;
   const approx = { '上午': 9 * 60, '中午': 12 * 60, '下午': 14 * 60, '晚上': 18 * 60 };
   const now = tpeMinutes();
-  const stops = $$(`.stop[data-day="${d.id}"]`);
-  const next = stops.find(s => {
+  const next = $$(`.stop[data-day="${todayDay.id}"]`).find(s => {
     const t = s.dataset.t; if (!t) return false;
     const m = approx[t] ?? (t.includes(':') ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
     return m != null && m > now;
   });
   next?.classList.add('next');
-  setTimeout(() => document.getElementById(d.id).scrollIntoView({ behavior: 'smooth' }), 800);
-})();
+}
 
 /* ================= Weather (Open-Meteo, no key) ================= */
-const WMO = c =>
-  c === 0 ? '晴天' : c <= 1 ? '大致晴朗' : c === 2 ? '多雲' : c === 3 ? '陰天' : c <= 48 ? '有霧' :
-  c <= 57 ? '毛毛雨' : c <= 67 ? '下雨' : c <= 77 ? '冷' : c <= 82 ? '陣雨' : '雷雨';
-(async function weather() {
-  const keys = Object.keys(WX);
-  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + keys.map(k => WX[k][0]).join(',') +
-    '&longitude=' + keys.map(k => WX[k][1]).join(',') +
+const WX_KEYS = Object.keys(WX);
+let wxData; // undefined = loading, null = failed, array = loaded
+const wmoIndex = c => c === 0 ? 0 : c <= 1 ? 1 : c === 2 ? 2 : c === 3 ? 3 : c <= 48 ? 4 : c <= 57 ? 5 : c <= 67 ? 6 : c <= 77 ? 7 : c <= 82 ? 8 : 9;
+function renderWeather() {
+  const t = T();
+  DAYS.forEach(d => {
+    const el = $(`[data-wx="${d.id}"]`);
+    if (wxData === undefined) { el.innerHTML = t.wxLoading; return; }
+    const w = wxData?.[WX_KEYS.indexOf(d.wx)]?.daily;
+    const i = w ? w.time.indexOf(d.date) : -1;
+    if (i < 0) {
+      el.innerHTML = Date.parse(today) > Date.parse(d.date) ? t.wxPast : `<span>${t.wxLater}</span>`;
+      return;
+    }
+    const rain = w.precipitation_probability_max[i];
+    el.innerHTML = `<span><b>${t.wxCodes[wmoIndex(w.weather_code[i])]}</b> ${Math.round(w.temperature_2m_min[i])}–${Math.round(w.temperature_2m_max[i])}°C</span>` +
+      (rain != null ? `<span>${t.rain(rain)}</span>` : '') +
+      `<span>${t.sunrise} ${w.sunrise[i].slice(11)}</span><span>${t.sunset} ${w.sunset[i].slice(11)}</span>`;
+  });
+}
+(async function loadWeather() {
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + WX_KEYS.map(k => WX[k][0]).join(',') +
+    '&longitude=' + WX_KEYS.map(k => WX[k][1]).join(',') +
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=16';
   let data = null;
   try { const r = await fetch(url); if (r.ok) data = await r.json(); } catch {}
-  if (data && !Array.isArray(data)) data = [data];
-  DAYS.forEach(d => {
-    const el = $(`[data-wx="${d.id}"]`);
-    const loc = data?.[keys.indexOf(d.wx)]?.daily;
-    const i = loc ? loc.time.indexOf(d.date) : -1;
-    if (i < 0) {
-      const past = Date.parse(today) > Date.parse(d.date);
-      el.innerHTML = past ? `這天已經玩過囉` :
-        `<span>預報約出發前兩週更新 · 往年此時約 <b>17–23°C</b></span>`;
-      return;
-    }
-    const txt = WMO(loc.weather_code[i]);
-    const rain = loc.precipitation_probability_max[i];
-    el.innerHTML = `<span><b>${txt}</b> ${Math.round(loc.temperature_2m_min[i])}–${Math.round(loc.temperature_2m_max[i])}°C</span>` +
-      (rain != null ? `<span>降雨 ${rain}%</span>` : '') +
-      `<span>日出 ${loc.sunrise[i].slice(11)}</span><span>日落 ${loc.sunset[i].slice(11)}</span>`;
-  });
+  wxData = data && !Array.isArray(data) ? [data] : data;
+  renderWeather();
 })();
 
 /* ================= Boot ================= */
+renderAll();
+applyFs();
 measure();
 if (hasMap) map.fitBounds(allBounds, { padding: [30, 30] });
 activate('all', { fit: false, force: true });
+if (todayDay) setTimeout(() => document.getElementById(todayDay.id).scrollIntoView({ behavior: 'smooth' }), 800);
 </script>
 </body>
 </html>
