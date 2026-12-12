@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2f6f6a">
+<title>東海岸之旅 12/25 至 12/29</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --card: #ffffff;
+    --ink: #2b2b2b;
+    --muted: #6b6b6b;
+    --line: #e4e0d6;
+    --accent: #2f6f6a;
+    --accent-soft: #e3efed;
+    --warm: #b5653a;
+    --tips: #fff8ef;
+    --shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.04);
+    --tabs-h: 64px;
+    --fs: 19px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131819;
+      --card: #1c2325;
+      --ink: #ece8df;
+      --muted: #a3a59f;
+      --line: #2e3739;
+      --accent: #6fb3ab;
+      --accent-soft: #213536;
+      --warm: #e5a173;
+      --tips: #29221b;
+      --shadow: 0 1px 3px rgba(0,0,0,.4);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: var(--fs); scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; color: inherit; }
+  a.place { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+    text-align: center;
+    padding: 44px 16px 150px;
+    background: linear-gradient(180deg, #163a45 0%, #2f6f6a 48%, #d9a77a 100%);
+  }
+  .sun {
+    position: absolute;
+    width: 110px; height: 110px;
+    right: 14%; bottom: 70px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff3d6 0%, #ffd38a 45%, rgba(255,190,110,0) 70%);
+    animation: rise 3s ease-out both;
+    filter: blur(.3px);
+  }
+  @keyframes rise { from { transform: translateY(70px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .hero-scene { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 150px; display: block; }
+  .drift { animation: drift 14s linear infinite; }
+  .drift.slow { animation-duration: 22s; animation-direction: reverse; }
+  @keyframes drift { to { transform: translateX(-1200px); } }
+  .hero-inner { position: relative; z-index: 2; }
+  .eyebrow { letter-spacing: .4em; font-size: .78rem; opacity: .85; margin: 0 0 6px; }
+  .hero h1 {
+    margin: 0;
+    font-family: "Noto Serif TC", serif;
+    font-weight: 900;
+    font-size: clamp(2.2rem, 7vw, 3.6rem);
+    letter-spacing: .12em;
+    line-height: 1.25;
+    text-shadow: 0 2px 18px rgba(0,0,0,.25);
+  }
+  .hero .dates { margin: 6px 0 18px; opacity: .95; }
+  .countdown {
+    display: inline-flex; align-items: baseline; gap: 8px;
+    background: rgba(255,255,255,.16);
+    border: 1px solid rgba(255,255,255,.3);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border-radius: 999px;
+    padding: 6px 20px;
+  }
+  .countdown b { font-size: 1.7rem; font-family: "Noto Serif TC", serif; line-height: 1.2; }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; gap: 6px; align-items: center;
+    padding: 8px 12px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs-inner::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    border: 0; background: transparent; cursor: pointer;
+    padding: 4px 12px; border-radius: 12px;
+    line-height: 1.25; text-align: center;
+    color: var(--muted);
+    border-bottom: 3px solid transparent;
+  }
+  .tab small { display: block; font-size: .7rem; }
+  .tab b { font-size: .95rem; }
+  .tab.on { color: var(--ink); background: var(--card); border-bottom-color: var(--c, var(--accent)); box-shadow: var(--shadow); }
+  .tab.is-today b::after { content: " ●"; color: var(--warm); font-size: .7em; }
+  .spacer { flex: 1 0 8px; }
+  .fs-btn {
+    flex: 0 0 auto; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card);
+    border-radius: 10px; padding: 4px 12px; font-size: .85rem;
+  }
+
+  /* ---------- Layout ---------- */
+  .layout {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr; gap: 24px;
+    padding: 0 0 48px;
+  }
+  .mapwrap {
+    position: sticky; top: var(--tabs-h); z-index: 10;
+    height: 38vh; min-height: 220px;
+    transition: height .35s ease, min-height .35s ease;
+  }
+  #map { position: absolute; inset: 0; background: var(--accent-soft); }
+  .mapwrap.collapsed { height: 0; min-height: 0; }
+  .mapwrap.collapsed #map { visibility: hidden; }
+  .map-toggle {
+    position: absolute; right: 12px; top: calc(100% + 8px); z-index: 500;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 3px 14px; font-size: .8rem; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  main { padding: 28px 16px 0; min-width: 0; }
+  @media (min-width: 1000px) {
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 620px); padding: 24px 24px 64px; }
+    .mapwrap { top: calc(var(--tabs-h) + 20px); height: calc(100vh - var(--tabs-h) - 40px); align-self: start; }
+    #map { border-radius: 20px; box-shadow: var(--shadow); }
+    .map-toggle { display: none; }
+    main { padding: 0; }
+  }
+
+  /* ---------- Route chain ---------- */
+  .route {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 2px;
+    background: var(--card); border-radius: 16px; padding: 14px 12px; margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+  .route button {
+    border: 0; background: transparent; cursor: pointer; padding: 2px 8px; border-radius: 8px;
+    font-weight: bold; color: var(--c);
+  }
+  .route button:hover { background: var(--accent-soft); }
+  .route .via { color: var(--muted); font-size: .85rem; }
+
+  /* ---------- Day cards ---------- */
+  .day {
+    --c: var(--accent);
+    position: relative;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 20px 20px 16px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+    scroll-margin-top: calc(var(--tabs-h) + var(--map-h, 0px) + 12px);
+    border-top: 6px solid var(--c);
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .day.is-active { box-shadow: 0 0 0 2px color-mix(in srgb, var(--c) 45%, transparent), var(--shadow); }
+  .day-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+  .day-num { font-family: "Noto Serif TC", serif; font-weight: 900; color: var(--c); font-size: .8rem; letter-spacing: .2em; width: 100%; }
+  .date { background: var(--c); color: #fff; border-radius: 8px; padding: 1px 12px; font-weight: bold; white-space: nowrap; }
+  .today-badge { display: none; background: var(--warm); color: #fff; border-radius: 999px; padding: 0 10px; font-size: .8rem; font-weight: bold; }
+  .day.is-today .today-badge { display: inline-block; }
+  .day h2 { margin: 0; font-size: 1.3rem; font-family: "Noto Serif TC", serif; font-weight: 600; width: 100%; }
+
+  .wx {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center;
+    font-size: .85rem; color: var(--muted);
+    background: color-mix(in srgb, var(--c) 8%, transparent);
+    border-radius: 10px; padding: 6px 12px; margin: 8px 0 4px;
+    min-height: 2.3em;
+  }
+  .wx .big { font-size: 1.4rem; line-height: 1; }
+  .wx b { color: var(--ink); }
+
+  ol.stops { list-style: none; margin: 10px 0 8px; padding: 0; position: relative; }
+  ol.stops::before {
+    content: ""; position: absolute; left: 15px; top: 14px; bottom: 14px; width: 2px;
+    background: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--c) 45%, transparent) 0 6px, transparent 6px 11px);
+  }
+  .stop {
+    position: relative; display: flex; gap: 12px; align-items: flex-start;
+    padding: 7px 6px 7px 0; border-radius: 12px; cursor: pointer;
+    transition: background .2s ease;
+  }
+  .stop:hover, .stop.focus { background: color-mix(in srgb, var(--c) 9%, transparent); }
+  .dot {
+    flex: 0 0 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--c); color: #fff; font-weight: bold; font-size: .85rem;
+    position: relative; z-index: 1; margin-top: 2px;
+    box-shadow: 0 0 0 4px var(--card);
+  }
+  .dot.small { background: var(--card); color: var(--c); border: 2px solid var(--c); }
+  .dot.hotel { background: var(--card); color: var(--c); border: 2px solid var(--c); font-size: .8rem; }
+  .stop-body { flex: 1; min-width: 0; }
+  .time { color: var(--warm); font-weight: bold; margin-right: 6px; }
+  .note { color: var(--muted); font-size: .88em; }
+  .stop.opt .stop-body::after { content: "可選"; margin-left: 6px; font-size: .7rem; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; color: var(--muted); vertical-align: 2px; }
+  .stop.next { background: color-mix(in srgb, var(--warm) 12%, transparent); }
+  .stop.next .stop-body::before { content: "下一站 ▸ "; color: var(--warm); font-weight: bold; font-size: .8rem; }
+  .leg { display: flex; align-items: center; gap: 12px; padding: 2px 0; color: var(--muted); font-size: .82rem; }
+  .leg span:first-child { flex: 0 0 32px; display: grid; place-items: center; color: var(--c); position: relative; z-index: 1; background: var(--card); border-radius: 50%; }
+
+  .leg.drive { font-size: .85rem; }
+  .leg.drive a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+  .leg.drive a:hover { color: var(--accent); text-decoration-style: solid; }
+  .drive-total { font-size: .85rem; color: var(--muted); }
+  .drive-total b { color: var(--ink); }
+  .stay { background: var(--accent-soft); border-radius: 12px; padding: 8px 14px; margin-top: 6px; }
+  .stay strong { color: var(--accent); }
+
+  /* ---------- Checklist / tips ---------- */
+  .tips { --c: var(--warm); background: var(--tips); }
+  .check { list-style: none; padding: 0; margin: 8px 0; }
+  .check label { display: flex; gap: 12px; align-items: center; padding: 8px 4px; border-bottom: 1px dashed var(--line); cursor: pointer; }
+  .check li:last-child label { border-bottom: 0; }
+  .check input { width: 24px; height: 24px; accent-color: var(--warm); flex: 0 0 auto; }
+  .check input:checked + span { text-decoration: line-through; color: var(--muted); }
+  .progress { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin: 6px 0 2px; }
+  .progress i { display: block; height: 100%; background: var(--warm); width: 0; transition: width .3s ease; }
+  .reminders { margin: 12px 0 0; padding-left: 1.2em; color: var(--muted); font-size: .92rem; }
+
+  footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 24px; }
+  footer a { color: var(--muted); }
+
+  /* ---------- Map bits ---------- */
+  .pin {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-weight: bold; font: bold 14px/1 "PingFang TC", sans-serif;
+    border: 3px solid #fff; box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .pin.hotel { font-size: 13px; }
+  .pin.end { font-size: 13px; }
+  .leaflet-popup-content { font-size: 16px; line-height: 1.6; margin: 12px 16px; }
+  .leaflet-popup-content b { font-size: 17px; }
+  .pop-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .pop-actions a { text-decoration: none; padding: 4px 12px; border-radius: 999px; background: #2f6f6a; color: #fff !important; font-size: 14px; }
+  .pop-actions a + a { background: #eee; color: #333 !important; }
+  .route-line { transition: opacity .3s ease; }
+  @media (prefers-color-scheme: dark) {
+    .leaflet-tile-pane { filter: brightness(.75) contrast(1.1) saturate(.8); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  @media print {
+    .tabs, .mapwrap, .fs-btn, .hero-scene, .sun { display: none !important; }
+    .hero { padding: 16px; background: none; color: #000; }
+    .layout { display: block; }
+    .day { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">EAST COAST · TAIWAN</p>
+    <h1>東海岸之旅</h1>
+    <p class="dates">2026 年 12 月 25 日（五）至 12 月 29 日（二）</p>
+    <div class="countdown" id="countdown">&nbsp;</div>
+  </div>
+  <svg class="hero-scene" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="rgba(18,52,58,.45)" d="M0 92 L70 66 L140 80 L220 40 L300 72 L380 30 L460 66 L540 38 L620 76 L700 34 L790 62 L870 26 L950 64 L1030 44 L1110 76 L1200 50 L1200 150 L0 150Z"/>
+    <path fill="rgba(18,52,58,.6)" d="M0 110 L90 88 L170 100 L260 74 L350 98 L440 70 L540 96 L640 76 L740 100 L840 72 L940 96 L1040 80 L1120 98 L1200 84 L1200 150 L0 150Z"/>
+    <g class="drift slow"><path id="wave1" fill="rgba(255,255,255,.22)"/></g>
+    <g class="drift"><path id="wave2" style="fill: var(--bg)"/></g>
+  </svg>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="選擇日期"><div class="tabs-inner" id="tabsInner"></div></nav>
+
+<div class="layout">
+  <div class="mapwrap" id="mapwrap">
+    <div id="map" role="region" aria-label="行程地圖"></div>
+    <button class="map-toggle" id="mapToggle" type="button">收起地圖 ▲</button>
+  </div>
+
+  <main id="main">
+    <div class="route" id="route"></div>
+    <div id="days"></div>
+
+    <section class="day tips" id="pack" data-day="all">
+      <div class="day-head">
+        <div class="day-num">BEFORE YOU GO</div>
+        <h2>出發前小清單</h2>
+      </div>
+      <div class="progress"><i id="packBar"></i></div>
+      <div class="note" id="packCount"></div>
+      <ul class="check" id="packList"></ul>
+      <ul class="reminders">
+        <li>十二月東部早晚比較涼，請帶一件外套</li>
+        <li>行程很輕鬆，天氣不好的話會隨時調整</li>
+      </ul>
+    </section>
+
+    <footer>
+      行程可能會依天氣和路況調整<br>
+      <a href="simple.html">簡易版（適合列印）</a>
+    </footer>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+/* ================= Data ================= */
+const P = {
+  taipei:       { n: '台北車站', q: '臺北車站', ll: [25.0478, 121.5170] },
+  hualien:      { n: '花蓮車站', q: '花蓮車站', ll: [23.9927, 121.6012], d: '取租車' },
+  songyuan:     { n: '松園別館', q: '松園別館 花蓮', ll: [23.9827, 121.6186], d: '日治時期的老建築，可以看海景和歷史' },
+  lintianshan:  { n: '林田山林業文化園區', q: '林田山林業文化園區', ll: [23.7172, 121.3995], d: '以前的伐木村，日式木造宿舍、老火車' },
+  guangfu:      { n: '光復糖廠', q: '光復糖廠', ll: [23.6578, 121.4187], d: '有時間再去，吃冰淇淋' },
+  antong:       { n: '紐澳華溫泉山莊', q: '安通溫泉', ll: [23.2809, 121.3411], d: '安通溫泉 · 住兩晚' },
+  walami:       { n: '瓦拉米步道', q: '瓦拉米步道 登山口', ll: [23.3285, 121.2290], d: '來回約 2.5 小時，走多少算多少' },
+  yulinoodle:   { n: '玉里麵', q: '玉里麵 玉里', ll: [23.3355, 121.3125], d: '午餐：臭豆腐、玉里麵' },
+  luoshan:      { n: '富里羅山村', q: '羅山大自然體驗農家 富里', ll: [23.1850, 121.2930], d: '手作豆腐體驗（下午 2 點開始）' },
+  brown:        { n: '伯朗大道', q: '伯朗大道 池上', ll: [23.0977, 121.2060], d: '騎腳踏車看稻田' },
+  bento:        { n: '池上便當', q: '池上便當 池上', ll: [23.1250, 121.2190], d: '吃便當，慢慢逛' },
+  xinxi:        { n: '心繫山嵐 民宿', q: '池上', ll: [23.1000, 121.2100], d: '池上住一晚' },
+  yuchang:      { n: '玉長公路', q: '玉長隧道', ll: [23.2662, 121.3734], d: '台30線，穿過隧道到海邊' },
+  sanxiantai:   { n: '三仙台', q: '三仙台 成功鎮', ll: [23.1253, 121.4178], d: '海上的八拱橋，可以走到小島上' },
+  amis:         { n: '都歷 阿美族民俗中心', q: '阿美族民俗中心 都歷', ll: [23.0272, 121.3317], d: '傳統家屋、竹炮表演、射箭、部落餐點' },
+  dulansugar:   { n: '都蘭老糖廠', q: '都蘭新東糖廠', ll: [22.8800, 121.2280], d: '藝術小鎮，老糖廠、咖啡店' },
+  dulan:        { n: '都蘭 包棟民宿', q: '都蘭', ll: [22.8760, 121.2250], d: '都蘭住一晚' },
+  ttcity:       { n: '台東市區', q: '台東市', ll: [22.7580, 121.1440], d: '午餐' },
+  ttart:        { n: '台東鐵道藝術村', q: '台東鐵道藝術村', ll: [22.7521, 121.1467], d: '舊火車站改建，散步逛小店' },
+  ttstation:    { n: '台東車站', q: '臺東車站', ll: [22.7938, 121.1230], d: '15:00 前還車 · 16:00 火車' },
+  tainan:       { n: '台南車站', q: '臺南車站', ll: [22.9971, 120.2127], d: '18:22 抵達' },
+};
+// hidden waypoints so the train lines roughly follow the real railway
+const V = {
+  railNorth: [[25.108,121.806],[24.754,121.758],[24.594,121.828],[24.297,121.755],[24.127,121.640]],
+  railSouth: [[22.710,121.060],[22.369,120.902],[22.367,120.594],[22.669,120.486],[22.639,120.302]],
+};
+// Drive time (min), distance (km) and road shape for each leg: from OSRM (OpenStreetMap routing),
+// fetched once on 2026-12-11. No live traffic, so the page rounds times up.
+const DRIVE = {
+  'hualien>songyuan': [5, 2.8, "a`mqCuieeVdA`@nBgGrG{LGuBld@eG~\\eVuFuJqFaD_@}@q@wOr@wGoCwC"],
+  'songyuan>lintianshan': [47, 41.5, "gckqCwrheVnHoHbw@p`@j~@j~@dhFxwA`iC|hC~m@x}A|h@fh@l_Ln_H|i@`~B{Crw@fW`^xz@j]tlA_Kj_FfdAlb@}Jfg@rPrMd_@pv@vVns@vqA|x@~g@yJnlA_Yf_@`J`]"],
+  'lintianshan>guangfu': [14, 10, "{gwoCm|}cVsEgCmCyX|B_N`KmL~HyBxJolAfRpDfMpIbIjWtEbEr_Ape@h|@aEfP_XnFiYns@u`@pzAlZ"],
+  'guangfu>antong': [56, 47.8, "atkoCuradVzeCte@b{BrhBpm@dHviCrhA~wC`AhaBj]xkHg@zx@mwCtb@ySnrAzX`cAaAphCliCjlAtt@|e@uAtfAhc@hnAf`AlcH|}@ho@h^lz@`Clt@pZ|c@aN|aB`Z~uBms@"],
+  'antong>walami': [26, 21.1, "cabmCkmrcVeFnEua@VoGbHuHhBcBnQc\\`DgC~DbSzCh[lYp{@bh@rj@daAlYzp@~PlM?`Cqp@b|AsUyNiGbNaTmJ{U?m`@vm@AjF_QhFgVuClLzp@iCnSgHlHOb`@{VjHka@_DgJhEuG~Rh@~a@uEnF}RsC}DqUkRuEkE~JyGz@kElFkL{AkBfPeQjGAnIzHrOyInDTvE}Dd@kAtM}GvBhAfK"],
+  'walami>yulinoodle': [16, 15.4, "_mkmCyw}bViAgK|GwBjAuM|De@UwExIoDuBqHeEaF|@aC{@mElFOvI{FjBgPjLzAjEmFxG{@jE_K~C`CjMrAXfHbDhL`JdD`KmAnBsDj@uGuAiYnFoQnJsFl`@|CbWwFbCoG_AkY|DaChBkDdCeUsIah@}Jkc@oJqRiAgS}EeKeAuv@cWyYyNkKmTa@ePwFi~@yb@mIaGyKnPgj@{Ds@vB"],
+  'yulinoodle>luoshan': [34, 23.9, "_vlmCyxlcVqF_@b@un@b_@Jnn@{WrPehAhJ}Fpr@bBpaA`Vzf@UtoAdz@drAv~BxQrLv~@xVfm@mFbwChcBj[R|gAl{@xY~JhLmjAbSvAbCqFaG{RbUgIdGfF`K}QlTjBfSkGh@{F"],
+  'luoshan>antong': [28, 19.7, "abolCgzhcVi@zFgSjGmTkBaK|QeGgFcUfI`GzRcCpFcSwAiLljAuYiKahAc{@k[ScwCicBgm@lFo|@uVaTwLqfA{tB_wAuaAyYcF`g@yGbBoQdQmKzh@gF"],
+  'antong>brown': [40, 29.8, "cabmCkmrcV{h@fFeQlKcBnQk`@`JbSzCzwApbAdhAlvB`oA~a@fm@mFbwChcBj[RhiAj|@lz@jZvcAd_AdKht@~gArk@zfA[p|Bpd@~pAj_@~NvN|c@qIvi@zZt~@jX|InEvNjyA"],
+  'brown>bento': [6, 3.8, "og~kCo`xbVf@jFmC|D_KiFaFrCmcBes@iX{SiF`A{MiT"],
+  'bento>xinxi': [7, 3.8, "uqclCerzbVzMhThFaAhXzSlcBds@bCwBe@gB|DiG]yBLwCuCwDrAuE"],
+  'xinxi>yuchang': [48, 36.3, "mw~kCezxbVtAnS_HxNoeBst@mn@c{@`E{O}BqR_OwNwpEefAueA\\_gAmk@eKis@wcAe_Aqy@cZejAs|@k[ScwCicBgm@lFupAic@qfAcuB{wAqbAyYcF`g@yGbBoQxReL~a@W~GaLqFcWjLcAp_@ug@^xJve@f@mDnSlQeMwCcl@yI_UdLknA"],
+  'yuchang>sanxiantai': [34, 24, "sd_mCwvxcVpQ}tAhMzKrKaSjPkA`Gj[|VecB}@c^qGoK|GyInRm@qUgLp\\cd@zu@lFp\\hOpl@sExh@hOpa@pWzEd]~^|e@za@nH|~AgE`aCot@xzAdm@t{@~D|x@aEzz@_e@gBsLhFqCyEiJ"],
+  'sanxiantai>amis': [21, 14.8, "cgclCyp_dV[bSnHnP}Fp_@z@bGhFjJlkBn{AvT~k@L~[pUx[NlQrFdIrYtJtd@tExJ|InN_BzVbCbg@~\\t]vNll@zH~e@n@rXnI`ZrBrhB`~@"],
+  'amis>dulansugar': [28, 20.8, "{npkCmrpcVxzAbp@hg@dCzlAj{@bMw@jwA~d@tg@|Gd_@z_@~lAzwBrfBz_@fsAf`Apo@pL|bAzd@`Lvf@dlArg@xRnf@fn@|l@sG~GvBdD"],
+  'dulansugar>dulan': [2, 1.4, "uvsjCgp|bVs@yAcAkArBkBf@_AvBsB|O~IdKfEeKrRpArA"],
+  'dulan>ttcity': [27, 20.1, "i~rjC}v{bVrHgUbc@j_@fWvcASl^vO`LxDdT~^nWxn@|x@b[e@v~@bVtUAh^yVbc@C`ZyWly@aVv{@dGlNzNGbh@r|A`u@`Sj^d}BlrBy\\np@z@zLtI?"],
+  'ttcity>ttart': [2, 0.8, "o|{iCm|kbVjIAdKsKbH}IzBtB"],
+  'ttart>ttstation': [9, 6, "}xziCkplbV{BuBiTpVe^BaRrXsmAnoAkp@mF{t@hDe@dN}BtDnBfA"],
+};
+const WX = { antong: [23.2809,121.3411], chishang: [23.10,121.21], dulan: [22.88,121.224], taitung: [22.757,121.144] };
+const STAYS = new Set(['antong','xinxi','dulan']);
+
+const DAYS = [
+  { id:'d1', date:'2026-12-25', md:'12/25', wd:'五', c:'#2f8a82', title:'台北 → 花蓮 → 安通', wx:'antong',
+    stay:{ k:'antong', area:'安通', note:'第一晚' },
+    path:[['taipei'],['hualien','train','railNorth'],['songyuan'],['lintianshan'],['guangfu'],['antong']],
+    items:[
+      { t:'07:24', h:'從{taipei}搭火車出發', p:'taipei' },
+      { leg:'train', label:'火車約 3 小時 16 分' },
+      { t:'10:40', h:'抵達{hualien}，取租車', p:'hualien' },
+      { h:'{songyuan}：日治時期的老建築，可以看海景和歷史', p:'songyuan' },
+      { h:'{lintianshan}：以前的伐木村，日式木造宿舍、老火車', p:'lintianshan' },
+      { h:'{guangfu}', note:'有時間再去，吃冰淇淋', p:'guangfu', opt:true },
+      { t:'晚上', h:'到安通泡溫泉', p:'antong' },
+    ]},
+  { id:'d2', date:'2026-12-26', md:'12/26', wd:'六', c:'#2f7bb0', title:'瓦拉米步道 · 玉里 · 羅山', wx:'antong',
+    stay:{ k:'antong', area:'安通', note:'第二晚' },
+    path:[['antong'],['walami'],['yulinoodle'],['luoshan'],['antong']],
+    items:[
+      { t:'上午', h:'{walami}健行', note:'來回約 2.5 小時，不用申請，走多少算多少，不用勉強', p:'walami' },
+      { t:'中午', h:'玉里吃午餐：臭豆腐、{yulinoodle}', p:'yulinoodle' },
+      { t:'下午', h:'{luoshan}：手作豆腐體驗，用當地泥火山的滷水點豆腐', note:'下午 2 點開始', p:'luoshan' },
+      { t:'晚上', h:'回安通泡溫泉', p:'antong' },
+    ]},
+  { id:'d3', date:'2026-12-27', md:'12/27', wd:'日', c:'#b98a1e', title:'池上', wx:'chishang',
+    stay:{ k:'xinxi', area:'池上' },
+    path:[['antong'],['brown'],['bento'],['xinxi']],
+    items:[
+      { h:'{brown}騎腳踏車看稻田', note:'也可以租電動車，比較輕鬆', p:'brown' },
+      { h:'{bento}，慢慢逛，好好休息', p:'bento' },
+    ]},
+  { id:'d4', date:'2026-12-28', md:'12/28', wd:'一', c:'#cc5f3e', title:'三仙台 · 都蘭', wx:'dulan',
+    stay:{ k:'dulan', area:'都蘭' },
+    path:[['xinxi'],['yuchang'],['sanxiantai'],['amis'],['dulansugar'],['dulan']],
+    items:[
+      { t:'上午', h:'走台30線（{yuchang}）穿過隧道到海邊', p:'yuchang' },
+      { h:'{sanxiantai}：海上的八拱橋，可以走到小島上', p:'sanxiantai' },
+      { h:'{amis}：傳統家屋、竹炮表演、射箭、部落餐點', note:'往都蘭的路上', p:'amis' },
+      { t:'下午', h:'都蘭：藝術小鎮，{dulansugar}、咖啡店', p:'dulansugar' },
+    ]},
+  { id:'d5', date:'2026-12-29', md:'12/29', wd:'二', c:'#8a5a9a', title:'都蘭 → 台東 → 台南', wx:'taitung',
+    path:[['dulan'],['ttcity'],['ttart'],['ttstation'],['tainan','train','railSouth']],
+    items:[
+      { t:'上午', h:'在都蘭慢慢來：吃早餐、喝咖啡、海邊散步', p:'dulan' },
+      { t:'中午', h:'{ttcity}吃午餐', p:'ttcity' },
+      { t:'下午', h:'{ttart}：舊火車站改建，散步逛小店', note:'輕鬆走走', p:'ttart' },
+      { t:'15:00', h:'前在{ttstation}還車', p:'ttstation' },
+      { t:'16:00', h:'從台東搭火車出發', p:'ttstation' },
+      { leg:'train', label:'火車約 2 小時 22 分' },
+      { t:'18:22', h:'抵達{tainan}', p:'tainan' },
+    ]},
+];
+
+const PACK = ['一件外套（早晚涼）','好走的鞋子（健行）','泡溫泉的毛巾','駕照（租車）','健保卡、常用藥','雨傘或輕便雨衣','手機充電器、行動電源'];
+
+/* ================= Helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const gm = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const navUrl = q => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('ecTrip.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('ecTrip.' + k, JSON.stringify(v)); } catch {} },
+};
+const tpeDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei' }).format(new Date());
+const tpeMinutes = () => {
+  const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()).split(':');
+  return (+h % 24) * 60 + +m;
+};
+// stays never get a link; directions to/from them use map coordinates, not their name or address
+const loc = k => STAYS.has(k) ? P[k].ll.join(',') : P[k].q;
+const linkify = h => h.replace(/\{(\w+)\}/g, (_, k) => `<a class="place" href="${gm(P[k].q)}" target="_blank" rel="noopener">${P[k].n}</a>`);
+// round up to 5 min: OSRM has no traffic and is usually a bit optimistic
+const ICON = {
+  car: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="13" r=".8" fill="currentColor"/><circle cx="16.5" cy="13" r=".8" fill="currentColor"/><path d="M6 18v2M18 18v2"/></svg>',
+  train: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12"/><circle cx="9" cy="13.5" r=".8" fill="currentColor"/><circle cx="15" cy="13.5" r=".8" fill="currentColor"/><path d="M8 21l2-4M16 21l-2-4"/></svg>',
+};
+const fmtMin = m => { m = Math.ceil(m / 5) * 5; return m < 60 ? `${m} 分` : `${Math.floor(m / 60)} 小時${m % 60 ? ` ${m % 60} 分` : ''}`; };
+const dirUrl = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(loc(a))}&destination=${encodeURIComponent(loc(b))}&travelmode=driving`;
+function decodePolyline(str) {
+  const out = []; let i = 0, lat = 0, lng = 0;
+  while (i < str.length) {
+    for (let k = 0; k < 2; k++) {
+      let b, shift = 0, r = 0;
+      do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      const v = r & 1 ? ~(r >> 1) : r >> 1;
+      if (k) lng += v; else lat += v;
+    }
+    out.push([lat / 1e5, lng / 1e5]);
+  }
+  return out;
+}
+const isMobile = () => !matchMedia('(min-width: 1000px)').matches;
+
+/* ================= Hero waves ================= */
+function wave(w, h, amp, period, base) {
+  let d = `M0 ${base}`;
+  for (let x = 0; x < w; x += period) d += ` Q${x + period / 4} ${base - amp} ${x + period / 2} ${base} T${x + period} ${base}`;
+  return d + ` L${w} ${h} L0 ${h}Z`;
+}
+$('#wave1').setAttribute('d', wave(2400, 150, 10, 300, 118));
+$('#wave2').setAttribute('d', wave(2400, 150, 8, 200, 136));
+
+/* ================= Render ================= */
+const today = tpeDate();
+const numbers = {}; // dayId -> {key: n}
+
+$('#tabsInner').innerHTML =
+  `<button class="tab" data-go="all" style="--c:var(--accent)"><small>總覽</small><b>全部</b></button>` +
+  DAYS.map((d, i) => `<button class="tab${d.date === today ? ' is-today' : ''}" data-go="${d.id}" style="--c:${d.c}"><small>DAY ${i + 1} · 週${d.wd}</small><b>${d.md}</b></button>`).join('') +
+  `<button class="tab" data-go="pack" style="--c:var(--warm)"><small>出發前</small><b>清單</b></button>` +
+  `<span class="spacer"></span><button class="fs-btn" id="fsBtn" type="button" aria-label="調整字體大小">字體 <b>大</b></button>`;
+
+// [day, town, how you get to the next town]
+$('#route').innerHTML = [
+  ['d1','台北','火車'], ['d1','花蓮','開車'], ['d1','安通','→'], ['d3','池上','→'], ['d4','都蘭','→'], ['d5','台東','火車'], ['d5','台南'],
+].map(([id, town, via]) => `<button data-go="${id}" style="--c:${DAYS.find(d => d.id === id).c}">${town}</button>` +
+  (via ? `<span class="via">${via === '→' ? '→' : `→ ${via} →`}</span>` : '')).join('');
+
+$('#days').innerHTML = DAYS.map((d, i) => {
+  const nums = numbers[d.id] = {};
+  let n = 0;
+  d.items.forEach(it => { if (it.p && !STAYS.has(it.p) && !(it.p in nums)) nums[it.p] = ++n; });
+  // a "drive" row before every stop reached by car, using the precomputed OSRM times
+  const modeTo = Object.fromEntries(d.path.slice(1).map(([k, m = 'car']) => [k, m]));
+  let prev = d.path[0][0], total = 0;
+  const driveRow = (a, b, suffix = '') => {
+    const r = DRIVE[a + '>' + b];
+    if (!r) return '';
+    total += r[0];
+    return `<li class="leg drive"><span>${ICON.car}</span><a href="${dirUrl(a, b)}" target="_blank" rel="noopener" title="在 Google 地圖看路線（約 ${Math.round(r[1])} 公里）">開車約 ${fmtMin(r[0])}${suffix}</a></li>`;
+  };
+  const lis = d.items.map((it, j) => {
+    let pre = '';
+    if (it.p && it.p !== prev) { if (modeTo[it.p] === 'car') pre = driveRow(prev, it.p); prev = it.p; }
+    if (it.leg) return `<li class="leg"><span>${ICON[it.leg]}</span><span>${it.label}</span></li>`;
+    const hotel = STAYS.has(it.p);
+    const isLast = it.p === 'tainan';
+    const dot = hotel ? `<span class="dot hotel">宿</span>` : isLast ? `<span class="dot">終</span>` : `<span class="dot">${nums[it.p]}</span>`;
+    return pre + `<li class="stop${it.opt ? ' opt' : ''}" data-day="${d.id}" data-key="${it.p}" data-t="${it.t || ''}" tabindex="0">
+      ${dot}<div class="stop-body">${it.t ? `<span class="time">${it.t}</span>` : ''}${linkify(it.h)}${it.note ? ` <span class="note">（${it.note}）</span>` : ''}</div></li>`;
+  }).join('') + (d.stay && prev !== d.stay.k ? driveRow(prev, d.stay.k, '到住宿') : '');
+  const stay = d.stay ? `<div class="stay"><strong>住宿：</strong>${d.stay.area} ${P[d.stay.k].n.replace(/^都蘭 /, '')}${d.stay.note ? `（${d.stay.note}）` : ''}</div>` : '';
+  return `<section class="day${d.date === today ? ' is-today' : ''}" id="${d.id}" data-day="${d.id}" style="--c:${d.c}">
+    <div class="day-head"><div class="day-num">DAY ${i + 1}</div><span class="date">${d.md}（${d.wd}）</span><span class="today-badge">今天</span><h2>${d.title}</h2>${total ? `<div class="drive-total">今天開車合計約 <b>${fmtMin(total)}</b></div>` : ''}</div>
+    <div class="wx" data-wx="${d.id}">天氣讀取中…</div>
+    <ol class="stops">${lis}</ol>${stay}</section>`;
+}).join('');
+
+/* ================= Countdown ================= */
+(function countdown() {
+  const el = $('#countdown');
+  const dayMs = 864e5, t = Date.parse(today), s = Date.parse(DAYS[0].date), e = Date.parse(DAYS.at(-1).date);
+  if (t < s) {
+    const n = Math.round((s - t) / dayMs);
+    el.innerHTML = n === 1 ? `<b>明天</b>就出發了！` : `距離出發還有 <b>${n}</b> 天`;
+  } else if (t <= e) {
+    const i = Math.round((t - s) / dayMs);
+    el.innerHTML = `旅程第 <b>${i + 1}</b> 天 · ${DAYS[i].title}`;
+  } else {
+    el.innerHTML = `旅程圓滿結束，謝謝一起出遊`;
+  }
+})();
+
+/* ================= Map ================= */
+// If the map library can't load (offline, CDN down), the itinerary still works without the map.
+const hasMap = typeof L !== 'undefined';
+if (!hasMap) document.getElementById('mapwrap').style.display = 'none';
+const map = hasMap ? L.map('map', { scrollWheelZoom: false, zoomSnap: 0.25, tap: true }) : null;
+const layers = {};
+const allBounds = hasMap ? L.latLngBounds([]) : null;
+if (hasMap) {
+map.on('click focus', () => map.scrollWheelZoom.enable());
+map.on('mouseout', () => map.scrollWheelZoom.disable());
+// OpenStreetMap tiles (Chinese labels, no key). If they fail to load, switch to Esri's topo map.
+const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+}).addTo(map);
+let tileErrors = 0;
+tiles.on('tileerror', () => {
+  if (++tileErrors !== 3) return;
+  tiles.remove();
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 18, attribution: 'Tiles &copy; Esri',
+  }).addTo(map);
+});
+
+const popup = k => `<b>${P[k].n}</b>${P[k].d ? `<div>${P[k].d}</div>` : ''}
+  ${STAYS.has(k) ? '' : `<div class="pop-actions"><a href="${navUrl(P[k].q)}" target="_blank" rel="noopener">導航</a><a href="${gm(P[k].q)}" target="_blank" rel="noopener">Google 地圖</a></div>`}`;
+
+DAYS.forEach(d => {
+  // route segments, merged by travel mode
+  const segs = []; let cur = null, prevKey = d.path[0][0];
+  d.path.slice(1).forEach(([k, mode = 'car', via]) => {
+    if (!cur || cur.mode !== mode) { cur = { mode, pts: [P[prevKey].ll] }; segs.push(cur); }
+    const road = mode === 'car' && DRIVE[prevKey + '>' + k];
+    cur.pts.push(...(road ? decodePolyline(road[2]) : via ? V[via] : []), P[k].ll);
+    prevKey = k;
+  });
+  const lines = segs.map(s => L.polyline(s.pts, {
+    color: d.c, weight: 3, opacity: .25, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5,
+    dashArray: s.mode === 'train' ? '1 10' : null, className: 'route-line',
+  }).addTo(map));
+  lines.forEach((l, i) => l.mode = segs[i].mode);
+
+  const markers = {}; const group = L.layerGroup();
+  const keys = [...new Set([...d.path.map(p => p[0]), ...d.items.filter(i => i.p).map(i => i.p)])];
+  keys.forEach(k => {
+    const hotel = STAYS.has(k), end = k === 'tainan' || k === 'taipei';
+    const label = hotel ? '宿' : k === 'tainan' ? '終' : k === 'taipei' ? '起' : numbers[d.id][k];
+    const icon = L.divIcon({
+      className: '', iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -14],
+      html: `<div class="pin${hotel ? ' hotel' : ''}${end ? ' end' : ''}" style="${hotel ? `background:#fff;color:${d.c};border-color:${d.c}` : `background:${d.c}`}">${label}</div>`,
+    });
+    markers[k] = L.marker(P[k].ll, { icon, title: P[k].n, riseOnHover: true }).bindPopup(popup(k)).addTo(group);
+    markers[k].on('click', () => highlightStop(d.id, k));
+  });
+  const bounds = L.latLngBounds(segs.flatMap(s => s.pts));
+  // keep the day view focused on the driving part (not the full train ride)
+  const focus = L.latLngBounds(keys.filter(k => k !== 'taipei' && k !== 'tainan').map(k => P[k].ll));
+  allBounds.extend(bounds);
+  layers[d.id] = { lines, group, markers, bounds, focus };
+});
+} // end if (hasMap)
+
+let active = null;
+function animateLines(lines) {
+  lines.forEach(l => {
+    const path = l.getElement?.() || l._path;
+    if (!path || l.mode === 'train' || !path.getTotalLength) return;
+    const len = path.getTotalLength();
+    path.style.transition = 'none';
+    path.style.strokeDasharray = len;
+    path.style.strokeDashoffset = len;
+    path.getBoundingClientRect();
+    path.style.transition = 'stroke-dashoffset 1.4s ease-in-out';
+    path.style.strokeDashoffset = 0;
+    setTimeout(() => { path.style.strokeDasharray = ''; path.style.strokeDashoffset = ''; path.style.transition = ''; }, 1500);
+  });
+}
+
+function activate(id, { force = false, fit = true } = {}) {
+  if (id === 'pack') id = 'all';
+  if (id === active && !force) return;
+  active = id;
+  $$('.tab').forEach(t => t.classList.toggle('on', t.dataset.go === id || (id === 'all' && t.dataset.go === 'all')));
+  $$('.day').forEach(s => s.classList.toggle('is-active', s.dataset.day === id && id !== 'all'));
+  // scroll only the tab strip sideways (scrollIntoView would cancel the page's own smooth scroll)
+  const onTab = $(`.tab[data-go="${id}"]`), strip = $('#tabsInner');
+  if (onTab) strip.scrollTo({ left: onTab.offsetLeft - (strip.clientWidth - onTab.offsetWidth) / 2, behavior: 'smooth' });
+  if (!hasMap) return;
+
+  Object.entries(layers).forEach(([d, L_]) => {
+    const on = id === 'all' || d === id;
+    L_.lines.forEach(l => { l.setStyle({ opacity: on ? .9 : .18, weight: on ? (id === 'all' ? 4 : 5) : 3 }); if (on) l.bringToFront(); });
+    if (on) L_.group.addTo(map); else L_.group.remove();
+  });
+  if (!fit) return;
+  const b = id === 'all' ? allBounds : layers[id].focus;
+  map.flyToBounds(b, { padding: isMobile() ? [24, 24] : [60, 60], duration: 1.1, maxZoom: 12.5 });
+  if (id !== 'all') {
+    let done = false;
+    const go = () => { if (done) return; done = true; animateLines(layers[id].lines); };
+    map.once('moveend', go); setTimeout(go, 1400);
+  }
+}
+
+function highlightStop(day, key) {
+  $$('.stop.focus').forEach(s => s.classList.remove('focus'));
+  const el = $(`.stop[data-day="${day}"][data-key="${key}"]`);
+  if (!el) return;
+  el.classList.add('focus');
+  if (!isMobile()) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+function focusPlace(day, key) {
+  if (!hasMap) { window.open(gm(loc(key)), '_blank', 'noopener'); return; }
+  if (mapwrap.classList.contains('collapsed')) toggleMap();
+  activate(day, { fit: false });
+  map.flyTo(P[key].ll, 13.5, { duration: .9 });
+  map.once('moveend', () => layers[day].markers[key]?.openPopup());
+  $$('.stop.focus').forEach(s => s.classList.remove('focus'));
+  $(`.stop[data-day="${day}"][data-key="${key}"]`)?.classList.add('focus');
+}
+
+/* ================= Interactions ================= */
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]');
+  if (go) {
+    const id = go.dataset.go;
+    lockObserver();
+    if (id === 'all') window.scrollTo({ top: $('.layout').offsetTop - 0, behavior: 'smooth' });
+    else document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    activate(id, { force: true });
+    return;
+  }
+  const stop = e.target.closest('.stop');
+  if (stop && !e.target.closest('a')) focusPlace(stop.dataset.day, stop.dataset.key);
+});
+document.addEventListener('keydown', e => {
+  const stop = e.target.closest?.('.stop');
+  if (stop && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusPlace(stop.dataset.day, stop.dataset.key); }
+});
+
+const mapwrap = $('#mapwrap');
+function toggleMap() {
+  const c = mapwrap.classList.toggle('collapsed');
+  $('#mapToggle').textContent = c ? '展開地圖 ▼' : '收起地圖 ▲';
+  store.set('mapCollapsed', c);
+  setTimeout(() => { map?.invalidateSize(); measure(); }, 380);
+}
+$('#mapToggle').addEventListener('click', toggleMap);
+if (store.get('mapCollapsed', false) && isMobile()) { mapwrap.classList.add('collapsed'); $('#mapToggle').textContent = '展開地圖 ▼'; }
+
+// font size
+const FS = [19, 21, 24], FS_LABEL = ['大', '特大', '超大'];
+let fsi = store.get('fs', 0);
+function applyFs() {
+  document.documentElement.style.setProperty('--fs', FS[fsi] + 'px');
+  $('#fsBtn b').textContent = FS_LABEL[fsi];
+  setTimeout(measure, 50);
+}
+$('#fsBtn').addEventListener('click', () => { fsi = (fsi + 1) % FS.length; store.set('fs', fsi); applyFs(); });
+applyFs();
+
+// sticky offsets
+function measure() {
+  const th = $('#tabs').offsetHeight;
+  document.documentElement.style.setProperty('--tabs-h', th + 'px');
+  document.documentElement.style.setProperty('--map-h', isMobile() ? mapwrap.offsetHeight + 'px' : '0px');
+}
+addEventListener('resize', () => { measure(); map?.invalidateSize(); });
+
+// scroll-sync: the day crossing the reading line drives the map
+let lockUntil = 0;
+const lockObserver = () => { lockUntil = Date.now() + 1000; };
+let pending;
+const io = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (!en.isIntersecting || Date.now() < lockUntil) return;
+    clearTimeout(pending);
+    pending = setTimeout(() => activate(en.target.dataset.day), 120);
+  });
+}, { rootMargin: '-55% 0px -40% 0px' });
+$$('section[data-day]').forEach(s => io.observe(s));
+
+/* ================= Packing list ================= */
+const packed = new Set(store.get('pack', []));
+$('#packList').innerHTML = PACK.map((p, i) => `<li><label><input type="checkbox" data-i="${i}"${packed.has(i) ? ' checked' : ''}><span>${p}</span></label></li>`).join('');
+function packProgress() {
+  $('#packBar').style.width = (packed.size / PACK.length * 100) + '%';
+  $('#packCount').textContent = packed.size === PACK.length ? '全部準備好了！' : `已準備 ${packed.size} / ${PACK.length} 項（勾選會記在這支手機上）`;
+}
+$('#packList').addEventListener('change', e => {
+  const i = +e.target.dataset.i;
+  e.target.checked ? packed.add(i) : packed.delete(i);
+  store.set('pack', [...packed]); packProgress();
+});
+packProgress();
+
+/* ================= Live "today" mode ================= */
+(function liveToday() {
+  const d = DAYS.find(x => x.date === today);
+  if (!d) return;
+  const approx = { '上午': 9 * 60, '中午': 12 * 60, '下午': 14 * 60, '晚上': 18 * 60 };
+  const now = tpeMinutes();
+  const stops = $$(`.stop[data-day="${d.id}"]`);
+  const next = stops.find(s => {
+    const t = s.dataset.t; if (!t) return false;
+    const m = approx[t] ?? (t.includes(':') ? +t.slice(0, 2) * 60 + +t.slice(3, 5) : null);
+    return m != null && m > now;
+  });
+  next?.classList.add('next');
+  setTimeout(() => document.getElementById(d.id).scrollIntoView({ behavior: 'smooth' }), 800);
+})();
+
+/* ================= Weather (Open-Meteo, no key) ================= */
+const WMO = c =>
+  c === 0 ? '晴天' : c <= 1 ? '大致晴朗' : c === 2 ? '多雲' : c === 3 ? '陰天' : c <= 48 ? '有霧' :
+  c <= 57 ? '毛毛雨' : c <= 67 ? '下雨' : c <= 77 ? '冷' : c <= 82 ? '陣雨' : '雷雨';
+(async function weather() {
+  const keys = Object.keys(WX);
+  const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + keys.map(k => WX[k][0]).join(',') +
+    '&longitude=' + keys.map(k => WX[k][1]).join(',') +
+    '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=Asia%2FTaipei&forecast_days=16';
+  let data = null;
+  try { const r = await fetch(url); if (r.ok) data = await r.json(); } catch {}
+  if (data && !Array.isArray(data)) data = [data];
+  DAYS.forEach(d => {
+    const el = $(`[data-wx="${d.id}"]`);
+    const loc = data?.[keys.indexOf(d.wx)]?.daily;
+    const i = loc ? loc.time.indexOf(d.date) : -1;
+    if (i < 0) {
+      const past = Date.parse(today) > Date.parse(d.date);
+      el.innerHTML = past ? `這天已經玩過囉` :
+        `<span>預報約出發前兩週更新 · 往年此時約 <b>17–23°C</b></span>`;
+      return;
+    }
+    const txt = WMO(loc.weather_code[i]);
+    const rain = loc.precipitation_probability_max[i];
+    el.innerHTML = `<span><b>${txt}</b> ${Math.round(loc.temperature_2m_min[i])}–${Math.round(loc.temperature_2m_max[i])}°C</span>` +
+      (rain != null ? `<span>降雨 ${rain}%</span>` : '') +
+      `<span>日出 ${loc.sunrise[i].slice(11)}</span><span>日落 ${loc.sunset[i].slice(11)}</span>`;
+  });
+})();
+
+/* ================= Boot ================= */
+measure();
+if (hasMap) map.fitBounds(allBounds, { padding: [30, 30] });
+activate('all', { fit: false, force: true });
+</script>
+</body>
+</html>
